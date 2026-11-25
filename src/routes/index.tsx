@@ -25,11 +25,11 @@ export const Route = createFileRoute("/")({
 });
 
 const CATS = [
-  { label: "Beef", key: "beef", to: "/butchery" as const, cat: "Beef" },
-  { label: "Goat & Lamb", key: "beef", to: "/butchery" as const, cat: "Goat & Lamb" },
-  { label: "Pork", key: "pork", to: "/butchery" as const, cat: "Pork" },
-  { label: "Kienyeji Chicken", key: "chicken", to: "/butchery" as const, cat: "Kienyeji Chicken" },
-  { label: "Fish", key: "fish", to: "/butchery" as const, cat: "Fish" },
+  { label: "Beef", key: "beef-cuts", to: "/butchery" as const, cat: "Beef" },
+  { label: "Goat & Lamb", key: "goat-cuts", to: "/butchery" as const, cat: "Goat & Lamb" },
+  { label: "Pork", key: "pork-cuts", to: "/butchery" as const, cat: "Pork" },
+  { label: "Kienyeji Chicken", key: "chicken-cuts", to: "/butchery" as const, cat: "Kienyeji Chicken" },
+  { label: "Fish", key: "fish-cuts", to: "/butchery" as const, cat: "Fish" },
   { label: "Drinks", key: "drinks", to: "/shop" as const, cat: "Drinks" },
   { label: "Prepared Meals", key: "platter", to: "/kitchen" as const, cat: undefined },
 ];
@@ -46,16 +46,16 @@ function Home() {
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:py-20">
         <SectionHead eyebrow="Browse" title="Shop by category" />
-        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-0 lg:grid-cols-7">
+        <div className="overflow-hidden pb-2 [container-type:inline-size]"><div className="category-sway flex w-max gap-3 sm:gap-4">
           {CATS.map((c) => (
             <Link key={c.label} to={c.to} search={{ category: c.cat, ...(c.to === "/shop" ? { q: undefined } : {}) } as never}
-              className="group relative aspect-[3/4] w-32 shrink-0 overflow-hidden rounded-2xl sm:w-auto">
+              className="group relative aspect-[3/4] w-36 shrink-0 overflow-hidden rounded-2xl sm:w-48 lg:w-56">
               <img src={img(c.key)} alt={c.label} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
               <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 to-transparent" />
               <span className="absolute bottom-3 left-3 right-3 font-display text-lg font-semibold text-charcoal-foreground">{c.label}</span>
             </Link>
           ))}
-        </div>
+        </div></div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pb-12 sm:pb-20">
