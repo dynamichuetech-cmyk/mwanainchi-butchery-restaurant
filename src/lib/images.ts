@@ -6,8 +6,24 @@ import fish from "@/assets/fish.jpg";
 import pork from "@/assets/pork.jpg";
 import platter from "@/assets/platter.jpg";
 import drinks from "@/assets/drinks.jpg";
+import beefMince from "@/assets/beef-mince.png.asset.json";
+import beefRibs from "@/assets/beef-ribs.png.asset.json";
+import freshTilapia from "@/assets/fresh-tilapia.jpg.asset.json";
+import goatShoulder from "@/assets/goat-shoulder.webp.asset.json";
+import goatRibs from "@/assets/goat-ribs.webp.asset.json";
+import lambChops from "@/assets/lamb-chops.png.asset.json";
+import chickenDrumsticks from "@/assets/chicken-drumsticks.jpeg.asset.json";
 
-export const images: Record<string, string> = { hero, beef, chicken, burger, fish, pork, platter, drinks };
+export const images: Record<string, string> = {
+  hero, beef, chicken, burger, fish, pork, platter, drinks,
+  "beef-mince": beefMince.url,
+  "beef-ribs": beefRibs.url,
+  "fresh-tilapia": freshTilapia.url,
+  "goat-shoulder": goatShoulder.url,
+  "goat-ribs": goatRibs.url,
+  "lamb-chops": lambChops.url,
+  "chicken-drumsticks": chickenDrumsticks.url,
+};
 /** Bundled key, or a full URL for an uploaded photo (signed by getCatalog). */
 export const img = (key: string) => (/^https?:\/\//.test(key) ? key : images[key] ?? beef);
 export const UPLOAD_PREFIX = "upload:";
