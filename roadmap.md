@@ -1,4 +1,6 @@
 # Mwanainchi 2.0 roadmap
+- [x] Add an 8-second clean meat-cutting and preparation video to the homepage; desktop/mobile playback, pause/resume, shopping link and reduced-motion checks passed
+- [ ] Replace generic product photos with genuine product photos — blocked: waiting for the business's photo uploads
 - [x] Package every hosted asset during external builds; download verified and desktop/mobile logo delivery simulated successfully
 - [ ] Redeploy Vercel production — blocked: no Vercel deployment connection or deploy hook available
 - [x] Select Vercel's server deployment target for Preview and Production builds

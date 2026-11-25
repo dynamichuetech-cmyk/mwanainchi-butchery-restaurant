@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { catalogQuery, useCatalog } from "@/lib/catalog";
 import { ProductGrid } from "@/components/site/ProductGrid";
+import { PreparationHero } from "@/components/site/PreparationHero";
 import { img } from "@/lib/images";
-import hero from "@/assets/hero.jpg";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
@@ -42,19 +42,7 @@ function Home() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-charcoal text-charcoal-foreground">
-        <img src={hero} alt="Charcoal-grilled steaks and fresh cuts" width={1920} height={1088} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-charcoal via-charcoal/70 to-transparent" />
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:py-28 md:py-40">
-          <p className="animate-rise mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-primary">Freshness You Can Taste</p>
-          <h1 className="animate-rise max-w-3xl text-4xl font-bold leading-[1.05] sm:text-5xl md:text-7xl">Fresh Cuts. Bold Flavours. Delivered.</h1>
-          <p className="animate-rise mt-4 max-w-xl text-base sm:mt-6 sm:text-lg text-charcoal-foreground/80">Discover fresh cuts, quality ingredients and delicious meals, all in one place.</p>
-          <div className="animate-rise mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-4">
-            <Button asChild size="lg" className="rounded-full px-8 text-base font-bold"><Link to="/butchery" search={{ category: undefined }}>Shop Fresh Meat <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full border-charcoal-foreground/40 bg-transparent px-8 text-base text-charcoal-foreground hover:bg-charcoal-foreground/10 hover:text-charcoal-foreground"><Link to="/kitchen" search={{ category: undefined }}>Explore Our Kitchen</Link></Button>
-          </div>
-        </div>
-      </section>
+      <PreparationHero />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:py-20">
         <SectionHead eyebrow="Browse" title="Shop by category" />
