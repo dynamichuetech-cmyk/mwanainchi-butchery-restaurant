@@ -5,6 +5,8 @@ import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { COUNTER_GREETING, WHATSAPP_LOCAL, waLink } from "@/lib/whatsapp";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/contact")({
@@ -39,6 +41,14 @@ function Contact() {
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.3em] text-leaf">Contact</p>
         <h1 className="text-5xl font-bold">Let's talk food.</h1>
         <p className="mt-4 text-lg text-muted-foreground">Bulk orders, events, catering or a question about your delivery — send us a note.</p>
+        <a
+          href={waLink(COUNTER_GREETING)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-3 font-bold text-whatsapp-foreground shadow-warm"
+        >
+          <WhatsAppIcon className="h-5 w-5" /> Order on WhatsApp · {WHATSAPP_LOCAL}
+        </a>
         <div className="mt-8 space-y-3">
           <p className="flex items-center gap-2 font-semibold"><MapPin className="h-5 w-5 text-primary" /> Delivery areas</p>
           <div className="flex flex-wrap gap-2">{["Utawala", "Kasarani", "Riruta", "Embakasi East"].map((z) => <span key={z} className="rounded-full bg-card px-4 py-2 text-sm shadow-warm">{z}</span>)}</div>

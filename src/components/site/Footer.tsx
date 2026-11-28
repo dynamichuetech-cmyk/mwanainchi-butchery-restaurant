@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Logo } from "./Header";
+import { WhatsAppIcon } from "./WhatsAppIcon";
+import { COUNTER_GREETING, WHATSAPP_LOCAL, waLink } from "@/lib/whatsapp";
 
 export function Footer() {
   return (
@@ -31,6 +33,11 @@ export function Footer() {
           <h4 className="mb-3 font-display text-lg">We deliver to</h4>
           <p className="text-sm text-charcoal-foreground/70">Utawala · Kasarani · Riruta · Embakasi East</p>
           <p className="mt-4 text-sm text-charcoal-foreground/70"><Link to="/contact" className="underline">Contact us</Link></p>
+          <p className="mt-2 text-sm text-charcoal-foreground/70">
+            <a href={waLink(COUNTER_GREETING)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline">
+              <WhatsAppIcon className="h-4 w-4 text-whatsapp" /> WhatsApp {WHATSAPP_LOCAL}
+            </a>
+          </p>
           <p className="mt-2 text-sm text-charcoal-foreground/70">Pay with M-Pesa, card or cash on delivery.</p>
         </div>
       </div>

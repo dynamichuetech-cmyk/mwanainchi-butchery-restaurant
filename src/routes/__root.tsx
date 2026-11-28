@@ -16,6 +16,7 @@ import { catalogQuery } from "@/lib/catalog";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MobileCartBar } from "@/components/site/MobileCartBar";
+import { WhatsAppWidget } from "@/components/site/WhatsAppWidget";
 import { AuthProvider } from "@/lib/auth";
 
 import appCss from "../styles.css?url";
@@ -156,6 +157,7 @@ function Shell({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <Footer />
       <MobileCartBar />
+      <WhatsAppWidget />
     </div>
   );
 }

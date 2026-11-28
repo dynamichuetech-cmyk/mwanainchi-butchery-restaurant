@@ -6,6 +6,8 @@ import logo from "@/assets/mwanainchi-logo.png.asset.json";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { WhatsAppIcon } from "./WhatsAppIcon";
+import { COUNTER_GREETING, waLink } from "@/lib/whatsapp";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -55,6 +57,7 @@ export function Header({ announcement }: { announcement?: string | undefined }) 
           </nav>
           <div className="flex items-center gap-1">
             <button aria-label="Search" onClick={() => setSearchOpen((s) => !s)} className="rounded-full p-2 hover:bg-muted"><Search className="h-5 w-5" /></button>
+            <a href={waLink(COUNTER_GREETING)} target="_blank" rel="noopener noreferrer" aria-label="Chat with Mwanainchi on WhatsApp" className="rounded-full p-2 hover:bg-muted"><WhatsAppIcon className="h-5 w-5 text-whatsapp" /></a>
             <Button asChild variant="ghost" size="sm" disabled={auth.isLoading}><Link to={accountTo} aria-label={accountLabel}><User className="h-5 w-5" /><span className="hidden sm:inline">{accountLabel}</span></Link></Button>
             <Link to="/cart" aria-label="Shopping cart" className="relative rounded-full bg-charcoal p-2 text-charcoal-foreground">
               <ShoppingBag className="h-5 w-5" />
@@ -70,6 +73,7 @@ export function Header({ announcement }: { announcement?: string | undefined }) 
                   <Link to={accountTo} onClick={() => setMenu(false)} className="rounded-lg px-3 py-3 font-display text-xl hover:bg-muted">{accountLabel}</Link>
                   {auth.isAuthenticated && <Button variant="ghost" className="justify-start" onClick={() => { setMenu(false); void auth.logout(); }}>Sign out</Button>}
                   <Link to="/cart" onClick={() => setMenu(false)} className="rounded-lg px-3 py-3 font-display text-xl hover:bg-muted">Shopping Cart ({count})</Link>
+                  <a href={waLink(COUNTER_GREETING)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg px-3 py-3 font-display text-xl hover:bg-muted"><WhatsAppIcon className="h-5 w-5 text-whatsapp" /> WhatsApp us</a>
                 </div>
               </SheetContent>
             </Sheet>

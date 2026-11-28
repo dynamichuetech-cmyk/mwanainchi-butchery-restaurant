@@ -36,6 +36,8 @@
   --color-cream: var(--cream);
   --color-leaf: var(--leaf);
   --color-leaf-foreground: var(--leaf-foreground);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -53,6 +55,8 @@
   --cream: oklch(0.97 0.008 85);
   --leaf: oklch(0.53 0.09 135);
   --leaf-foreground: oklch(1 0 0);
+  --whatsapp: #25D366;
+  --whatsapp-foreground: oklch(0.205 0.006 150);
   --background: oklch(0.97 0.008 85);
   --foreground: oklch(0.205 0.006 150);
   --card: oklch(1 0 0);
