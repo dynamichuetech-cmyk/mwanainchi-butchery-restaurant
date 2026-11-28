@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "published product images read" ON storage.objects;

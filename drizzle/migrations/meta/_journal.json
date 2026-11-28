@@ -113,6 +113,13 @@
       "when": 1795589570183,
       "tag": "0015_restrict_product_image_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795859022242,
+      "tag": "0016_remove_public_product_image_reads",
+      "breakpoints": true
     }
   ]
 }

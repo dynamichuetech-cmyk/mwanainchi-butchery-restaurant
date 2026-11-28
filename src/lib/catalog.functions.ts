@@ -27,7 +27,11 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
   const products = p.data ?? [];
   const paths = products.filter((x) => x.image_key.startsWith("upload:")).map((x) => x.image_key.slice(7));
   if (paths.length) {
-    const { data: signed } = await sb.storage.from("product-images").createSignedUrls(paths, 60 * 60 * 24 * 7);
+    // Photos are private: sign links server-side with privileged access when available.
+    const signer = process.env["SUPABASE_SERVICE_ROLE_KEY"]
+      ? (await import("@/integrations/supabase/client.server")).supabaseAdmin
+      : sb;
+    const { data: signed } = await signer.storage.from("product-images").createSignedUrls(paths, 60 * 60 * 24 * 7);
     const map = new Map((signed ?? []).map((x) => [x.path, x.signedUrl]));
     for (const x of products) if (x.image_key.startsWith("upload:")) x.image_key = map.get(x.image_key.slice(7)) ?? "beef";
   }
