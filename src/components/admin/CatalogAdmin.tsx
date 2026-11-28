@@ -194,6 +194,8 @@ export function SettingsAdmin() {
       <label className="text-sm">Kitchen opens<Input type="time" defaultValue={data.kitchen_open.slice(0, 5)} onBlur={(e) => e.target.value && save({ kitchen_open: e.target.value })} /></label>
       <label className="text-sm">Kitchen closes<Input type="time" defaultValue={data.kitchen_close.slice(0, 5)} onBlur={(e) => e.target.value && save({ kitchen_close: e.target.value })} /></label>
       <label className="text-sm sm:col-span-2">Announcement bar (top of every page)<Input defaultValue={data.announcement} maxLength={160} onBlur={(e) => e.target.value !== data.announcement && save({ announcement: e.target.value })} /></label>
+      <label className="text-sm">M-Pesa Paybill business number<Input inputMode="numeric" defaultValue={data.paybill_number ?? ""} maxLength={10} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (data.paybill_number ?? "")) { if (v && !/^\d{5,7}$/.test(v)) { toast.error("Paybill numbers are 5–7 digits"); return; } void save({ paybill_number: v || null }); } }} /></label>
+      <label className="text-sm">Paybill account number (leave empty to use each order number)<Input defaultValue={data.paybill_account ?? ""} maxLength={20} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (data.paybill_account ?? "")) void save({ paybill_account: v || null }); }} /></label>
       <label className="flex items-center gap-2 text-sm"><Switch checked={data.scheduled_enabled} onCheckedChange={(v) => save({ scheduled_enabled: v })} /> Allow scheduled orders</label>
     </div>
   );

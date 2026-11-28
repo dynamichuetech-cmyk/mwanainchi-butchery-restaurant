@@ -119,7 +119,7 @@ function Orders() {
                 return <li key={i.id}>• {formatQty(Number(i.qty), i.unit)} {i.name}{opt.prep ? ` (${opt.prep})` : ""}{opt.addons?.length ? ` + ${opt.addons.join(", ")}` : ""}{opt.notes ? ` — “${opt.notes}”` : ""}</li>;
               })}
             </ul>
-            <p className="mt-2 text-sm">Payment: {o.payment_method.toUpperCase()} · {PAYMENT_LABEL[o.payment_status]}{o.discount_code ? ` · code ${o.discount_code}` : ""}</p>
+            <p className="mt-2 text-sm">Payment: {o.payment_method.toUpperCase()} · {PAYMENT_LABEL[o.payment_status]}{o.mpesa_code ? <> · M-Pesa code <strong>{o.mpesa_code}</strong></> : ""}{o.discount_code ? ` · code ${o.discount_code}` : ""}</p>
             {o.fulfilment === "delivery" && <p className="text-sm">Rider: {asg ? <strong>{riderName(asg.rider_id)}</strong> : <span className="text-destructive">not assigned</span>}{asg && asg.status !== "assigned" ? ` (${asg.status.replaceAll("_", " ")})` : ""}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {nextStatus && o.status !== "cancelled" && <Button size="sm" className="rounded-full" onClick={() => update(o.id, { status: nextStatus })}>Mark {STATUS_LABEL[nextStatus]}</Button>}
@@ -130,6 +130,7 @@ function Orders() {
                 </select>
               )}
               {o.payment_method === "cash" && o.payment_status === "pending" && <Button size="sm" variant="outline" className="rounded-full" onClick={() => update(o.id, { payment_status: "paid" })}>Cash received</Button>}
+              {o.payment_method === "paybill" && o.payment_status === "verifying" && <><Button size="sm" variant="outline" className="rounded-full" onClick={() => update(o.id, { payment_status: "paid" })}>Confirm Paybill payment</Button><Button size="sm" variant="ghost" className="rounded-full" onClick={() => update(o.id, { payment_status: "failed" })}>Code not found</Button></>}
               {!CLOSED.includes(o.status) && <Button size="sm" variant="ghost" className="rounded-full text-destructive" onClick={() => { if (confirm(`Cancel order ${o.order_number}?`)) void update(o.id, { status: "cancelled" }); }}>Cancel</Button>}
             </div>
           </div>

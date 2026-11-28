@@ -295,6 +295,7 @@ export type Database = {
           discount_code: string | null
           fulfilment: string
           id: string
+          mpesa_code: string | null
           mpesa_phone: string | null
           order_number: string
           payment_method: string
@@ -319,6 +320,7 @@ export type Database = {
           discount_code?: string | null
           fulfilment: string
           id?: string
+          mpesa_code?: string | null
           mpesa_phone?: string | null
           order_number?: string
           payment_method: string
@@ -343,6 +345,7 @@ export type Database = {
           discount_code?: string | null
           fulfilment?: string
           id?: string
+          mpesa_code?: string | null
           mpesa_phone?: string | null
           order_number?: string
           payment_method?: string
@@ -558,6 +561,8 @@ export type Database = {
           id: number
           kitchen_close: string
           kitchen_open: string
+          paybill_account: string | null
+          paybill_number: string | null
           scheduled_enabled: boolean
         }
         Insert: {
@@ -565,6 +570,8 @@ export type Database = {
           id?: number
           kitchen_close?: string
           kitchen_open?: string
+          paybill_account?: string | null
+          paybill_number?: string | null
           scheduled_enabled?: boolean
         }
         Update: {
@@ -572,6 +579,8 @@ export type Database = {
           id?: number
           kitchen_close?: string
           kitchen_open?: string
+          paybill_account?: string | null
+          paybill_number?: string | null
           scheduled_enabled?: boolean
         }
         Relationships: []
@@ -640,6 +649,10 @@ export type Database = {
       }
       set_admin_role: {
         Args: { _email: string; _grant: boolean; _role: string }
+        Returns: undefined
+      }
+      submit_paybill_code: {
+        Args: { _code: string; _order_id: string }
         Returns: undefined
       }
       update_my_delivery: {

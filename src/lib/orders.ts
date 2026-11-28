@@ -4,8 +4,9 @@ export const STATUS_LABEL: Record<string, string> = {
 };
 export const PAYMENT_LABEL: Record<string, string> = {
   pending: "Pay on delivery/collection", awaiting_payment: "Awaiting payment", paid: "Paid",
-  failed: "Payment failed", cancelled: "Payment cancelled", refunded: "Refunded",
+  verifying: "Payment code sent — being checked", failed: "Payment failed", cancelled: "Payment cancelled", refunded: "Refunded",
 };
+export const METHOD_LABEL: Record<string, string> = { mpesa: "M-Pesa", paybill: "M-Pesa Paybill", card: "Card", cash: "Cash" };
 export const timeline = (fulfilment: string) =>
   fulfilment === "delivery"
     ? ["placed", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"]

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/checkout")({
 });
 
 const STEPS = ["Your details", "Delivery or collection", "Delivery area", "Payment", "Review"];
-type Method = "mpesa" | "card" | "cash";
+type Method = "mpesa" | "paybill" | "card" | "cash";
 
 function Checkout() {
   const cart = useCart();
@@ -184,9 +184,11 @@ function Checkout() {
               <h2 className="text-2xl font-bold">How would you like to pay?</h2>
               <div className="grid gap-3">
                 <Choice active={method === "mpesa"} onClick={() => setMethod("mpesa")} icon={<Smartphone />} title="M-Pesa" sub="You'll get a payment prompt on your phone" />
+                <Choice active={method === "paybill"} onClick={() => setMethod("paybill")} icon={<Smartphone />} title="M-Pesa Paybill" sub="Pay yourself via Lipa na M-Pesa, then enter the confirmation code" />
                 <Choice active={method === "card"} onClick={() => setMethod("card")} icon={<CreditCard />} title="Card" sub="Visa or Mastercard via secure hosted checkout" />
                 <Choice active={method === "cash"} onClick={() => setMethod("cash")} icon={<Banknote />} title={fulfil === "delivery" ? "Cash on delivery" : "Pay on collection"} sub="Pay when your order arrives" />
               </div>
+              {method === "paybill" && <p className="rounded-xl bg-muted p-3 text-sm">After you place the order we'll show you the Paybill and account number to pay to. Your order is marked paid once our team confirms the payment.</p>}
               {method === "mpesa" && <Input placeholder="M-Pesa number" value={mpesa} onChange={(e) => setMpesa(e.target.value)} />}
             </>
           )}
@@ -198,7 +200,7 @@ function Checkout() {
                 <Info l="Fulfilment" v={fulfil === "delivery" ? `Delivery to ${zone?.name}` : "Collection"} />
                 <Info l="When" v={when === "asap" ? "As soon as possible" : new Date(sched).toLocaleString("en-KE")} />
                 {fulfil === "delivery" && <Info l="Address" v={address} />}
-                <Info l="Payment" v={method === "mpesa" ? `M-Pesa (${mpesa})` : method === "card" ? "Card" : "Cash"} />
+                <Info l="Payment" v={method === "mpesa" ? `M-Pesa (${mpesa})` : method === "paybill" ? "M-Pesa Paybill" : method === "card" ? "Card" : "Cash"} />
               </dl>
             </>
           )}

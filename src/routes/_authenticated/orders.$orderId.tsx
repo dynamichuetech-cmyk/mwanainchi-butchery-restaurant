@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatKES, formatQty } from "@/lib/pricing";
-import { PAYMENT_LABEL, STATUS_LABEL, timeline } from "@/lib/orders";
+import { METHOD_LABEL, PAYMENT_LABEL, STATUS_LABEL, timeline } from "@/lib/orders";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
@@ -77,7 +80,8 @@ function OrderPage() {
         </ol>
       )}
 
-      {o.payment_status === "awaiting_payment" && (
+      {o.payment_method === "paybill" && ["awaiting_payment", "verifying", "failed"].includes(o.payment_status) && <PaybillBox orderId={o.id} orderNumber={o.order_number} total={Number(o.total)} status={o.payment_status} code={o.mpesa_code} />}
+      {o.payment_status === "awaiting_payment" && o.payment_method !== "paybill" && (
         <div className="mt-8 flex gap-3 rounded-2xl border border-primary bg-primary/10 p-5 text-sm">
           <Info className="h-5 w-5 shrink-0 text-primary" />
           <p>{o.payment_method === "mpesa" ? `We'll send an M-Pesa prompt to ${o.mpesa_phone}. Your order is confirmed as paid only once Safaricom confirms the payment.` : "You'll be sent a secure card payment link. Your order is marked paid only after the payment provider confirms it."}</p>
@@ -105,10 +109,46 @@ function OrderPage() {
           <R l="Discount" v={`− ${formatKES(Number(o.discount))}`} />
           <R l="Delivery" v={formatKES(Number(o.delivery_fee))} />
           <div className="flex justify-between border-t border-charcoal-foreground/20 pt-3 text-lg font-bold"><span>Total</span><span>{formatKES(Number(o.total))}</span></div>
-          <R l="Payment" v={`${o.payment_method === "mpesa" ? "M-Pesa" : o.payment_method === "card" ? "Card" : "Cash"} · ${PAYMENT_LABEL[o.payment_status]}`} />
+          <R l="Payment" v={`${METHOD_LABEL[o.payment_method] ?? o.payment_method} · ${PAYMENT_LABEL[o.payment_status]}`} />
         </aside>
       </div>
     </div>
   );
 }
 const R = ({ l, v }: { l: string; v: string }) => <div className="flex justify-between gap-2"><span className="opacity-70">{l}</span><span className="text-right">{v}</span></div>;
+
+function PaybillBox({ orderId, orderNumber, total, status, code }: { orderId: string; orderNumber: string; total: number; status: string; code: string | null }) {
+  const qc = useQueryClient();
+  const [val, setVal] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { data: s } = useQuery({ queryKey: ["paybill-settings"], queryFn: async () => (await supabase.from("store_settings").select("paybill_number,paybill_account").eq("id", 1).maybeSingle()).data });
+  const account = s?.paybill_account || orderNumber;
+  const submit = async () => {
+    setBusy(true);
+    const { error } = await supabase.rpc("submit_paybill_code", { _order_id: orderId, _code: val });
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Code sent. We'll confirm your payment shortly.");
+    setVal(""); qc.invalidateQueries({ queryKey: ["order", orderId] });
+  };
+  return (
+    <div className="mt-8 space-y-3 rounded-2xl border border-primary bg-primary/10 p-5 text-sm">
+      <p className="text-base font-bold">Pay with M-Pesa Paybill</p>
+      {s?.paybill_number ? (
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>Open M-Pesa → Lipa na M-Pesa → Pay Bill</li>
+          <li>Business number: <strong className="text-base">{s.paybill_number}</strong></li>
+          <li>Account number: <strong className="text-base">{account}</strong></li>
+          <li>Amount: <strong className="text-base">{formatKES(total)}</strong></li>
+          <li>Enter the confirmation code from the M-Pesa SMS below</li>
+        </ol>
+      ) : <p>Paybill details are being set up. Please contact us to complete payment.</p>}
+      {status === "verifying" && <p className="font-semibold text-leaf">Code {code} received — our team is confirming your payment.</p>}
+      {status === "failed" && <p className="font-semibold text-destructive">We couldn't confirm code {code}. Please check it and send it again.</p>}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input aria-label="M-Pesa confirmation code" placeholder="e.g. SKL4ABC12D" value={val} maxLength={12} onChange={(e) => setVal(e.target.value.toUpperCase())} className="bg-card" />
+        <Button disabled={busy || !val.trim()} className="rounded-full" onClick={submit}>{status === "verifying" ? "Update code" : "Send code"}</Button>
+      </div>
+    </div>
+  );
+}

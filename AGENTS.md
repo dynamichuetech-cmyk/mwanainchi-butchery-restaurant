@@ -46,3 +46,4 @@ use the editor.
 - Only super_admin may grant or revoke admin/super_admin roles, via SECURITY DEFINER list_admins/set_admin_role (self-removal and removing the last super_admin are blocked); schema changes must also be applied to the external Vercel database. Why: trusted, auditable admin provisioning on both hosts.
 - Google sign-in uses the Lovable broker only on Lovable hosts; other hosts (Vercel) call the database's own Google provider. Why: the /~oauth relay 404s outside Lovable hosting.
 - Homepage preparation footage uses hosted asset pointers with a poster fallback, muted inline playback and reduced-motion/visibility controls. Why: accessible mobile playback and external-host asset packaging must remain reliable.
+- Manual Paybill payments: customers submit the M-Pesa code via `submit_paybill_code` (sets `verifying`); only admins mark paid. Paybill/account live in store_settings. Why: frontend must never mark electronic payments paid.
