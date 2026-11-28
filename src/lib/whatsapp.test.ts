@@ -71,3 +71,16 @@ describe("WhatsApp counter channel", () => {
     expect(msg).toContain("1. Mwanainchi Beef Burger — 2 portions, Extra cheese (No onions)");
   });
 });
+
+import { deviceWaLink } from "./whatsapp";
+describe("deviceWaLink", () => {
+  const href = "https://wa.me/254797216294?text=Beef%20mince";
+  it("opens WhatsApp Web on computers", () => {
+    expect(deviceWaLink(href, "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe(
+      "https://web.whatsapp.com/send?phone=254797216294&text=Beef%20mince");
+  });
+  it("opens the WhatsApp app on phones", () => {
+    expect(deviceWaLink(href, "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)")).toBe(
+      "whatsapp://send?phone=254797216294&text=Beef%20mince");
+  });
+});

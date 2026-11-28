@@ -10,6 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { deviceWaLink } from "@/lib/whatsapp";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/lib/cart";
 import { catalogQuery } from "@/lib/catalog";
@@ -131,6 +132,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useWhatsAppDeviceLinks();
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -160,4 +162,26 @@ function Shell({ children }: { children: ReactNode }) {
       <WhatsAppWidget />
     </div>
   );
+}
+
+/** Send every WhatsApp link to the app on phones and to WhatsApp Web on computers. */
+function useWhatsAppDeviceLinks() {
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href^='https://wa.me/']") as HTMLAnchorElement | null;
+      if (!a) return;
+      const target = deviceWaLink(a.href, navigator.userAgent);
+      if (target === a.href) return;
+      e.preventDefault();
+      if (target.startsWith("whatsapp://")) {
+        const fallback = window.setTimeout(() => { if (!document.hidden) window.location.href = a.href; }, 1500);
+        window.addEventListener("pagehide", () => window.clearTimeout(fallback), { once: true });
+        window.location.href = target;
+      } else {
+        window.open(target, "_blank", "noopener,noreferrer");
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 }

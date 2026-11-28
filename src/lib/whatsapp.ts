@@ -59,3 +59,24 @@ export function counterOrderMessage(order: CounterOrder): string {
   if (order.notes?.trim()) out.push(`Notes: ${order.notes.trim()}`);
   return out.join("\n");
 }
+
+/** True for phones/tablets, where WhatsApp opens in the installed app. */
+export function isMobileAgent(userAgent: string): boolean {
+  return /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(userAgent);
+}
+
+/**
+ * Turn a wa.me link into the best link for the device:
+ * phones open the WhatsApp app, computers open WhatsApp Web directly.
+ */
+export function deviceWaLink(href: string, userAgent: string): string {
+  let url: URL;
+  try { url = new URL(href); } catch { return href; }
+  if (url.hostname !== "wa.me") return href;
+  const phone = url.pathname.replace(/\D/g, "");
+  const text = url.searchParams.get("text") ?? "";
+  const params = `phone=${phone}${text ? `&text=${encodeURIComponent(text)}` : ""}`;
+  return isMobileAgent(userAgent)
+    ? `whatsapp://send?${params}`
+    : `https://web.whatsapp.com/send?${params}`;
+}
