@@ -50,41 +50,41 @@
 
 :root {
   --radius: 0.75rem;
-  --charcoal: oklch(0.205 0.006 150);
-  --charcoal-foreground: oklch(0.97 0.008 85);
-  --cream: oklch(0.97 0.008 85);
+  --charcoal: oklch(0.19 0.02 25);
+  --charcoal-foreground: oklch(0.97 0.015 75);
+  --cream: oklch(0.97 0.015 75);
   --leaf: oklch(0.53 0.09 135);
   --leaf-foreground: oklch(1 0 0);
   --whatsapp: #25D366;
   --whatsapp-foreground: oklch(0.205 0.006 150);
-  --background: oklch(0.97 0.008 85);
+  --background: oklch(0.97 0.015 75);
   --foreground: oklch(0.205 0.006 150);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.205 0.006 150);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.205 0.006 150);
-  --primary: oklch(0.71 0.17 47);
-  --primary-foreground: oklch(0.205 0.006 150);
-  --secondary: oklch(0.93 0.015 85);
+  --primary: oklch(0.52 0.2 25);
+  --primary-foreground: oklch(0.99 0.01 75);
+  --secondary: oklch(0.93 0.03 60);
   --secondary-foreground: oklch(0.205 0.006 150);
   --muted: oklch(0.93 0.012 85);
   --muted-foreground: oklch(0.46 0.01 150);
-  --accent: oklch(0.53 0.09 135);
-  --accent-foreground: oklch(1 0 0);
+  --accent: oklch(0.72 0.18 50);
+  --accent-foreground: oklch(0.19 0.02 25);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.88 0.015 85);
+  --border: oklch(0.87 0.03 55);
   --input: oklch(0.86 0.015 85);
-  --ring: oklch(0.71 0.17 47);
+  --ring: oklch(0.52 0.2 25);
   --sidebar: oklch(0.97 0.008 85);
   --sidebar-foreground: oklch(0.205 0.006 150);
-  --sidebar-primary: oklch(0.71 0.17 47);
-  --sidebar-primary-foreground: oklch(0.205 0.006 150);
+  --sidebar-primary: oklch(0.52 0.2 25);
+  --sidebar-primary-foreground: oklch(0.99 0.01 75);
   --sidebar-accent: oklch(0.93 0.015 85);
   --sidebar-accent-foreground: oklch(0.205 0.006 150);
   --sidebar-border: oklch(0.88 0.015 85);
-  --sidebar-ring: oklch(0.71 0.17 47);
-  --shadow-warm: 0 18px 40px -18px color-mix(in oklab, var(--charcoal) 45%, transparent);
+  --sidebar-ring: oklch(0.52 0.2 25);
+  --shadow-warm: 0 18px 40px -18px color-mix(in oklab, var(--primary) 45%, transparent);
 }
 
 @layer base {
