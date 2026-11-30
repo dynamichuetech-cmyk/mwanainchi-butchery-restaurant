@@ -1,9 +1,9 @@
 import { formatQty } from "./pricing";
 
 /** The counter number as customers see it. */
-export const WHATSAPP_LOCAL = "0797 216 294";
+export const WHATSAPP_LOCAL = "0748 471 264";
 /** The same number in international form, for wa.me links. */
-export const WHATSAPP_INTL = "254797216294";
+export const WHATSAPP_INTL = "254748471264";
 
 /** Opening line used by the header/footer buttons. */
 export const COUNTER_GREETING = "Hello Mwanainchi! I'd like to order from the counter.";

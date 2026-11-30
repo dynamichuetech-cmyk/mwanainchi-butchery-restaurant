@@ -10,14 +10,14 @@ import {
 } from "./whatsapp";
 
 describe("WhatsApp counter channel", () => {
-  it("uses the counter number 0797 216 294 in international form", () => {
-    expect(WHATSAPP_LOCAL).toBe("0797 216 294");
-    expect(WHATSAPP_INTL).toBe("254797216294");
+  it("uses the counter number 0748 471 264 in international form", () => {
+    expect(WHATSAPP_LOCAL).toBe("0748 471 264");
+    expect(WHATSAPP_INTL).toBe("254748471264");
   });
 
   it("opens wa.me with the message pre-filled", () => {
-    expect(waLink("Hello")).toBe("https://wa.me/254797216294?text=Hello");
-    expect(waLink("Beef mince 500g")).toBe("https://wa.me/254797216294?text=Beef%20mince%20500g");
+    expect(waLink("Hello")).toBe("https://wa.me/254748471264?text=Hello");
+    expect(waLink("Beef mince 500g")).toBe("https://wa.me/254748471264?text=Beef%20mince%20500g");
   });
 
   it("greets with a counter order line", () => {
@@ -74,13 +74,13 @@ describe("WhatsApp counter channel", () => {
 
 import { deviceWaLink } from "./whatsapp";
 describe("deviceWaLink", () => {
-  const href = "https://wa.me/254797216294?text=Beef%20mince";
+  const href = "https://wa.me/254748471264?text=Beef%20mince";
   it("opens WhatsApp Web on computers", () => {
     expect(deviceWaLink(href, "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe(
-      "https://web.whatsapp.com/send?phone=254797216294&text=Beef%20mince");
+      "https://web.whatsapp.com/send?phone=254748471264&text=Beef%20mince");
   });
   it("opens the WhatsApp app on phones", () => {
     expect(deviceWaLink(href, "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)")).toBe(
-      "whatsapp://send?phone=254797216294&text=Beef%20mince");
+      "whatsapp://send?phone=254748471264&text=Beef%20mince");
   });
 });
