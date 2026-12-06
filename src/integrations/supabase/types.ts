@@ -19,6 +19,7 @@ export type Database = {
           active: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           user_id: string
@@ -39,6 +40,7 @@ export type Database = {
           user_id: string
           zone_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -77,6 +79,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -107,6 +110,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           latitude?: number | null
@@ -153,6 +157,7 @@ export type Database = {
           name: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           eta?: string
@@ -183,6 +188,7 @@ export type Database = {
           min_order: number
           value: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -207,6 +213,7 @@ export type Database = {
           order_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -236,18 +243,19 @@ export type Database = {
           id: string
           line_total: number
           name: string
-          options: Json
+          options: NonNullable<Json>
           order_id: string
           product_id: string | null
           qty: number
           unit: string
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           line_total: number
           name: string
-          options?: Json
+          options?: NonNullable<Json>
           order_id: string
           product_id?: string | null
           qty: number
@@ -258,7 +266,7 @@ export type Database = {
           id?: string
           line_total?: number
           name?: string
-          options?: Json
+          options?: NonNullable<Json>
           order_id?: string
           product_id?: string | null
           qty?: number
@@ -308,6 +316,7 @@ export type Database = {
           user_id: string
           zone_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           contact_email?: string | null
@@ -378,6 +387,7 @@ export type Database = {
           reference: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -412,9 +422,10 @@ export type Database = {
           bestseller: boolean
           category: string
           created_at: string
-          customisations: Json
+          customisations: NonNullable<Json>
           description: string
           featured: boolean
+          halal: boolean
           id: string
           image_key: string
           min_qty: number
@@ -432,14 +443,16 @@ export type Database = {
           stock: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           bestseller?: boolean
           category: string
           created_at?: string
-          customisations?: Json
+          customisations?: NonNullable<Json>
           description?: string
           featured?: boolean
+          halal?: boolean
           id?: string
           image_key?: string
           min_qty?: number
@@ -462,9 +475,10 @@ export type Database = {
           bestseller?: boolean
           category?: string
           created_at?: string
-          customisations?: Json
+          customisations?: NonNullable<Json>
           description?: string
           featured?: boolean
+          halal?: boolean
           id?: string
           image_key?: string
           min_qty?: number
@@ -494,6 +508,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -525,6 +540,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approval_status?: string
           approved_at?: string | null
@@ -565,6 +581,7 @@ export type Database = {
           paybill_number: string | null
           scheduled_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           announcement?: string
           id?: number
@@ -593,6 +610,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           assigned_by?: string | null
@@ -614,7 +632,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      apply_as_rider: { Args: never; Returns: undefined }
+      apply_as_rider: { Args: Record<PropertyKey, never>; Returns: undefined }
       assign_delivery: {
         Args: { _order: string; _rider: string }
         Returns: undefined
@@ -623,7 +641,10 @@ export type Database = {
         Args: { _code: string; _subtotal: number }
         Returns: number
       }
-      ensure_my_identity: { Args: never; Returns: undefined }
+      ensure_my_identity: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -632,7 +653,7 @@ export type Database = {
         Returns: boolean
       }
       list_admins: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           assigned_at: string
           email: string
@@ -641,7 +662,7 @@ export type Database = {
           user_id: string
         }[]
       }
-      my_delivery_details: { Args: never; Returns: Json }
+      my_delivery_details: { Args: Record<PropertyKey, never>; Returns: Json }
       place_order: { Args: { p: Json }; Returns: string }
       review_rider: {
         Args: { _id: string; _status: string }

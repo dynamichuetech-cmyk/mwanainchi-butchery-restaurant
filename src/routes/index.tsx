@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Beef, Truck, ShieldCheck, Leaf, Smartphone, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, Beef, Truck, ShieldCheck, Leaf, Smartphone, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { catalogQuery, useCatalog } from "@/lib/catalog";
@@ -38,11 +38,21 @@ function Home() {
   const { products } = useCatalog();
   const best = products.filter((p) => p.bestseller && p.section !== "kitchen").slice(0, 4);
   const offers = products.filter((p) => p.promo_price != null).slice(0, 4);
+  const halal = products.filter((p) => p.halal && p.section === "butchery" && p.available).slice(0, 8);
   const meals = products.filter((p) => p.section === "kitchen" && p.featured).slice(0, 4);
 
   return (
     <>
       <PreparationHero />
+
+      <section className="border-b bg-card">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-5 text-sm font-semibold sm:grid-cols-4">
+          {[[BadgeCheck, "100% Halal meat"], [Beef, "Cut fresh daily"], [Truck, "Same-day delivery"], [Smartphone, "M-Pesa Paybill"]].map(([I, t]) => {
+            const Icon = I as typeof Beef;
+            return <div key={t as string} className="flex items-center gap-2"><Icon className="h-5 w-5 shrink-0 text-leaf" /><span className="min-w-0">{t as string}</span></div>;
+          })}
+        </div>
+      </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:py-20">
         <SectionHead eyebrow="Browse" title="Shop by category" />
@@ -61,6 +71,19 @@ function Home() {
       <section className="mx-auto max-w-7xl px-4 pb-12 sm:pb-20">
         <SectionHead eyebrow="Customer favourites" title="Bestsellers" link={{ to: "/butchery", label: "Visit the butchery" }} />
         <ProductGrid products={best} />
+      </section>
+
+      <section className="relative overflow-hidden bg-leaf/10 py-12 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="mb-6 flex flex-col gap-4 sm:mb-10 md:flex-row md:items-end md:justify-between">
+            <div>
+              <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-leaf px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-leaf-foreground"><BadgeCheck className="h-4 w-4" />Halal certified</span>
+              <h2 className="text-3xl font-bold sm:text-4xl md:text-5xl">Halal cuts you can trust</h2>
+            </div>
+            <p className="max-w-md text-muted-foreground">Beef, goat, lamb, kienyeji chicken and fish — slaughtered and handled the Halal way. Look for the green badge.</p>
+          </div>
+          <ProductGrid products={halal} />
+        </div>
       </section>
 
       <section className="bg-primary/10 py-12 sm:py-20">

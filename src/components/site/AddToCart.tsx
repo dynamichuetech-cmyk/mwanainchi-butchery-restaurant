@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Minus, Plus, ShoppingBag, Clock } from "lucide-react";
+import { BadgeCheck, Minus, Plus, ShoppingBag, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ export function ProductCard({ product, onOpen }: { product: Product; onOpen: () 
         <img src={img(product.image_key)} alt={product.name} loading="lazy" width={1024} height={768}
           className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         {promo && <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">Offer</span>}
+        {product.halal && <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-leaf px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-leaf-foreground shadow-md sm:text-xs"><BadgeCheck className="h-3.5 w-3.5" />Halal</span>}
         {out && <span className="absolute inset-0 flex items-center justify-center bg-charcoal/60 font-semibold text-charcoal-foreground">Unavailable</span>}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
