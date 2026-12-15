@@ -18,17 +18,17 @@ export function ProductCard({ product, onOpen }: { product: Product; onOpen: () 
     <button
       onClick={onOpen}
       disabled={out}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-card text-left shadow-warm transition hover:-translate-y-1 disabled:opacity-60"
+      className={cn("group flex flex-col overflow-hidden rounded-2xl bg-card text-left text-card-foreground shadow-warm transition hover:-translate-y-1 disabled:opacity-60", product.section === "kitchen" && "theme-kitchen")}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <img src={img(product.image_key)} alt={product.name} loading="lazy" width={1024} height={768}
           className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-        {promo && <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">Offer</span>}
-        {product.halal && <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-leaf px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-leaf-foreground shadow-md sm:text-xs"><BadgeCheck className="h-3.5 w-3.5" />Halal</span>}
+        {promo && <span className="sticker absolute bottom-2 left-2 bg-primary text-primary-foreground">Offer</span>}
+        {product.halal && <span className="sticker absolute right-2 top-2 bg-halal text-halal-foreground"><BadgeCheck className="h-3.5 w-3.5" />Halal</span>}
         {out && <span className="absolute inset-0 flex items-center justify-center bg-charcoal/60 font-semibold text-charcoal-foreground">Unavailable</span>}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-leaf sm:text-xs">{product.category}</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{product.category}</span>
         <h3 className="text-sm font-semibold leading-tight sm:text-lg">{product.name}</h3>
         {product.serving_info && <p className="hidden text-sm text-muted-foreground sm:block">{product.serving_info}</p>}
         <div className="mt-auto flex items-end justify-between gap-1 pt-2 sm:pt-3">
@@ -51,7 +51,7 @@ const WEIGHT_PRESETS = [0.5, 1, 1.5, 2, 3];
 export function AddToCartDialog({ product, onClose }: { product: Product | null; onClose: () => void }) {
   return (
     <Dialog open={!!product} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92dvh] w-[calc(100vw-1rem)] max-w-lg overflow-y-auto rounded-2xl p-0">
+      <DialogContent className={cn("max-h-[92dvh] w-[calc(100vw-1rem)] max-w-lg overflow-y-auto rounded-2xl p-0", product?.section === "kitchen" && "theme-kitchen")}>
         {product && <Body key={product.id} product={product} onClose={onClose} />}
       </DialogContent>
     </Dialog>
@@ -132,7 +132,7 @@ function Body({ product, onClose }: { product: Product; onClose: () => void }) {
             <div className="flex flex-wrap gap-2">
               {product.prep_options.map((o) => (
                 <button key={o} onClick={() => setPrep(o)}
-                  className={cn("rounded-full border px-4 py-1.5 text-sm", prep === o ? "border-leaf bg-leaf text-leaf-foreground" : "bg-card")}>{o}</button>
+                  className={cn("rounded-full border px-4 py-1.5 text-sm", prep === o ? "border-primary bg-primary text-primary-foreground" : "bg-card")}>{o}</button>
               ))}
             </div>
           </div>

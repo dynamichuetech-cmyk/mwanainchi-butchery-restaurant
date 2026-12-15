@@ -29,7 +29,7 @@ function Account() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:py-14">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">My Account</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">My Account</p>
           <h1 className="text-4xl font-bold sm:text-5xl">Karibu tena.</h1>
           <p className="text-muted-foreground">{user.email}</p>
         </div>

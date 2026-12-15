@@ -61,7 +61,7 @@ function Cart() {
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex justify-between gap-2">
                   <div>
-                    <p className="text-xs font-semibold uppercase text-leaf">{i.section === "kitchen" ? "Our Kitchen" : i.section === "butchery" ? "Butchery" : "Shop"}</p>
+                    <p className="text-xs font-semibold uppercase text-primary">{i.section === "kitchen" ? "Our Kitchen" : i.section === "butchery" ? "Butchery" : "Shop"}</p>
                     <p className="truncate font-semibold">{i.name}</p>
                   </div>
                   <p className="shrink-0 font-bold">{formatKES(lineTotal(i.unitPrice, i.qty))}</p>

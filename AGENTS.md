@@ -47,3 +47,4 @@ use the editor.
 - Google sign-in uses the Lovable broker only on Lovable hosts; other hosts (Vercel) call the database's own Google provider. Why: the /~oauth relay 404s outside Lovable hosting.
 - Homepage preparation footage uses hosted asset pointers with a poster fallback, muted inline playback and reduced-motion/visibility controls. Why: accessible mobile playback and external-host asset packaging must remain reliable.
 - Manual Paybill payments: customers submit the M-Pesa code via `submit_paybill_code` (sets `verifying`); only admins mark paid. Paybill/account live in store_settings. Why: frontend must never mark electronic payments paid.
+- Section colour comes from tokens: `--primary` is the butchery colour by default and `.theme-kitchen` (kitchen route, kitchen product cards and dialogs) re-points it; the `halal` token is used only for Halal badges; badges use the `sticker` utility. Why: one switch per section, no hard-coded brand colours in components.

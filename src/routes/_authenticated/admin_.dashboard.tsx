@@ -32,7 +32,7 @@ function Admin() {
     return <div className="py-32 text-center"><h1 className="text-3xl font-bold">Access denied</h1></div>;
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-14">
-      <p className="text-sm font-semibold uppercase tracking-widest text-leaf">Admin</p>
+      <p className="text-sm font-semibold uppercase tracking-widest text-primary">Admin</p>
       <h1 className="text-4xl font-bold sm:text-5xl">Business dashboard</h1>
       <Button variant="outline" className="mt-4 rounded-full" onClick={() => void logout()}>Sign out</Button>
       <Tabs defaultValue="orders" className="mt-8">
@@ -107,7 +107,7 @@ function Orders() {
               <p className="font-semibold">{o.order_number} · {STATUS_LABEL[o.status]} <span className="text-xs font-normal text-muted-foreground">· {new Date(o.created_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</span></p>
               <p className="font-bold">{formatKES(Number(o.total))}</p>
             </div>
-            {o.status !== "cancelled" && <div className="my-2 flex gap-1" aria-label="Progress">{steps.map((s, i) => <span key={s} title={STATUS_LABEL[s]} className={`h-1.5 flex-1 rounded-full ${i <= idx ? "bg-leaf" : "bg-muted"}`} />)}</div>}
+            {o.status !== "cancelled" && <div className="my-2 flex gap-1" aria-label="Progress">{steps.map((s, i) => <span key={s} title={STATUS_LABEL[s]} className={`h-1.5 flex-1 rounded-full ${i <= idx ? "bg-primary" : "bg-muted"}`} />)}</div>}
             <p className="text-sm text-muted-foreground">
               {o.contact_name} · <a href={`tel:${o.contact_phone}`} className="underline">{o.contact_phone}</a> · {o.fulfilment === "delivery" ? `${(o.delivery_zones as { name: string } | null)?.name}: ${o.address}` : "Collection"}
               {o.scheduled_for ? ` · for ${new Date(o.scheduled_for).toLocaleString("en-KE")}` : ""}
@@ -140,5 +140,5 @@ function Orders() {
   );
 }
 
-const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-2xl bg-charcoal p-3 text-charcoal-foreground sm:p-5"><p className="text-[11px] opacity-70 sm:text-sm">{l}</p><p className="text-lg font-bold sm:text-2xl">{v}</p></div>;
+const Stat = ({ l, v }: { l: string; v: string }) => <div className="rounded-2xl bg-charcoal p-3 text-charcoal-foreground sm:p-5"><p className="text-xs opacity-70 sm:text-sm">{l}</p><p className="text-lg font-bold sm:text-2xl">{v}</p></div>;
 

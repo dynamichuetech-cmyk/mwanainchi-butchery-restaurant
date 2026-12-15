@@ -38,7 +38,7 @@ function Contact() {
   return (
     <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:grid-cols-2">
       <div>
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.3em] text-leaf">Contact</p>
+        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.3em] text-primary">Contact</p>
         <h1 className="text-5xl font-bold">Let's talk food.</h1>
         <p className="mt-4 text-lg text-muted-foreground">Bulk orders, events, catering or a question about your delivery — send us a note.</p>
         <a

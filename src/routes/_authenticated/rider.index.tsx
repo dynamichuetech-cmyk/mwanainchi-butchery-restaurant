@@ -38,7 +38,7 @@ function Rider() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><p className="text-sm text-leaf">Delivery Rider</p><h1 className="text-3xl font-bold">Your deliveries</h1><p className="mt-1 text-muted-foreground">{auth.profile?.full_name}</p></div>
+        <div><p className="text-sm text-primary">Delivery Rider</p><h1 className="text-3xl font-bold">Your deliveries</h1><p className="mt-1 text-muted-foreground">{auth.profile?.full_name}</p></div>
         <Button variant="outline" className="rounded-full" onClick={() => void auth.logout()}>Sign out</Button>
       </div>
 
@@ -92,11 +92,11 @@ function LocationSharer({ delivery }: { delivery: Delivery }) {
   }, [on, delivery.id]);
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-muted p-3 text-sm">
-      <span className={on ? "h-2 w-2 animate-pulse rounded-full bg-leaf" : "h-2 w-2 rounded-full bg-muted-foreground"} aria-hidden />
+      <span className={on ? "h-2 w-2 animate-pulse rounded-full bg-primary" : "h-2 w-2 rounded-full bg-muted-foreground"} aria-hidden />
       <span className="flex-1">{on ? msg || "Sharing live location…" : "Location sharing paused"}</span>
       <Button size="sm" variant="ghost" onClick={() => setOn((v) => !v)}>{on ? "Pause" : "Resume"}</Button>
     </div>
   );
 }
 
-const Stat = ({ l, v, s }: { l: string; v: string; s: string }) => <div className="rounded-2xl bg-charcoal p-3 text-charcoal-foreground sm:p-5"><p className="text-[11px] opacity-70 sm:text-sm">{l}</p><p className="text-base font-bold sm:text-2xl">{v}</p><p className="text-[11px] opacity-60">{s}</p></div>;
+const Stat = ({ l, v, s }: { l: string; v: string; s: string }) => <div className="rounded-2xl bg-charcoal p-3 text-charcoal-foreground sm:p-5"><p className="text-xs opacity-70 sm:text-sm">{l}</p><p className="text-base font-bold sm:text-2xl">{v}</p><p className="text-xs opacity-60">{s}</p></div>;

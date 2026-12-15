@@ -26,12 +26,12 @@ function Kitchen() {
   const navigate = Route.useNavigate();
   const hours = settings ? `${settings.kitchen_open.slice(0, 5)} – ${settings.kitchen_close.slice(0, 5)}` : "";
   return (
-    <CatalogPage eyebrow="Our Kitchen" title="Cooked to order" categories={KITCHEN_CATEGORIES}
+    <CatalogPage theme="kitchen" eyebrow="Our Kitchen" title="Cooked to order" categories={KITCHEN_CATEGORIES}
       intro="Choose your meal, add sides and extras, then pick delivery, collection or a scheduled time at checkout."
       products={products.filter((p) => p.section === "kitchen")} active={category}
       onCategory={(c) => navigate({ search: { category: c } })}>
       {hours && (
-        <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-leaf/15 px-4 py-2 text-sm font-medium text-leaf">
+        <div className="mt-6 flex w-fit items-center gap-2 rounded-full bg-mustard px-4 py-2 text-sm font-semibold text-mustard-foreground">
           <Clock className="h-4 w-4" /> Kitchen open daily {hours}{settings?.scheduled_enabled ? " · Scheduled orders welcome" : ""}
         </div>
       )}

@@ -20,7 +20,7 @@ function About() {
   return (
     <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 md:grid-cols-2">
       <div>
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.3em] text-leaf">About Mwanainchi</p>
+        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.3em] text-primary">About Mwanainchi</p>
         <h1 className="text-5xl font-bold">Freshness you can taste. Quality you can trust.</h1>
         <p className="mt-6 text-lg text-muted-foreground">Mwanainchi is a modern Kenyan food destination bringing together a premium butchery, quality groceries and a kitchen serving the flavours we grew up with — nyama choma, kienyeji chicken and generous platters.</p>
         <p className="mt-4 text-lg text-muted-foreground">We serve Utawala, Kasarani, Riruta and Embakasi East with our own delivery team, so your order arrives fresh, hot and on time.</p>

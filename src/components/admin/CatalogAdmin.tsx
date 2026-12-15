@@ -141,7 +141,7 @@ function PhotoPicker({ src, name, onUploaded }: { src: string; name: string; onU
   return (
     <label className="group relative block h-[72px] w-[72px] cursor-pointer overflow-hidden rounded-xl" title="Change photo">
       <img src={src} alt={name} className="h-full w-full object-cover" />
-      <span className="absolute inset-0 flex items-center justify-center bg-charcoal/60 text-[10px] font-semibold text-charcoal-foreground opacity-0 transition group-hover:opacity-100">{busy ? "Uploading…" : <><Upload className="mr-1 h-3 w-3" />Change</>}</span>
+      <span className="absolute inset-0 flex items-center justify-center bg-charcoal/60 text-xs font-semibold text-charcoal-foreground opacity-0 transition group-hover:opacity-100">{busy ? "Uploading…" : <><Upload className="mr-1 h-3 w-3" />Change</>}</span>
       <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => void pick(e.target.files?.[0])} />
     </label>
   );

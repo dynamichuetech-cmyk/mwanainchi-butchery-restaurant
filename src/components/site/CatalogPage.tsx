@@ -2,14 +2,14 @@ import { ProductGrid } from "./ProductGrid";
 import type { Product } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
-export function CatalogPage({ eyebrow, title, intro, categories, products, active, onCategory, children }: {
+export function CatalogPage({ eyebrow, title, intro, categories, products, active, onCategory, children, theme }: {
   eyebrow: string; title: string; intro: string; categories: string[]; products: Product[];
-  active?: string | undefined; onCategory: (c?: string) => void; children?: React.ReactNode;
+  active?: string | undefined; onCategory: (c?: string) => void; children?: React.ReactNode; theme?: "kitchen";
 }) {
   const shown = active ? products.filter((p) => p.category === active) : products;
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:py-14">
-      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.3em] text-leaf">{eyebrow}</p>
+    <div className={cn("mx-auto max-w-7xl px-4 py-8 sm:py-14", theme === "kitchen" && "theme-kitchen")}>
+      <p className="sticker mb-3 bg-primary text-primary-foreground">{eyebrow}</p>
       <h1 className="text-4xl font-bold sm:text-5xl md:text-6xl">{title}</h1>
       <p className="mt-3 max-w-2xl text-base sm:mt-4 sm:text-lg text-muted-foreground">{intro}</p>
       {children}

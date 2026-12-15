@@ -68,7 +68,7 @@ export function PreparationHero() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-charcoal via-charcoal/65 to-transparent sm:bg-gradient-to-r sm:from-charcoal sm:via-charcoal/60 sm:to-transparent" />
       <div className="mx-auto flex min-h-[420px] max-w-7xl items-end px-4 pb-8 pt-24 sm:min-h-[540px] sm:items-center sm:py-16">
         <div className="max-w-xl">
-          <p className="mb-3 text-xs font-semibold uppercase text-primary sm:text-sm">Freshness You Can Taste</p>
+          <p className="sticker mb-4 bg-primary text-primary-foreground">Freshness You Can Taste</p>
           <h1 className="text-4xl font-bold leading-[1.08] sm:text-5xl md:text-6xl">Fresh Cuts. Bold Flavours. Delivered.</h1>
           <p className="mt-4 max-w-md text-sm text-charcoal-foreground/90 sm:text-base">Fresh meat, carefully prepared. From our butcher’s block to your kitchen.</p>
           <div className="mt-6 flex flex-wrap gap-3">

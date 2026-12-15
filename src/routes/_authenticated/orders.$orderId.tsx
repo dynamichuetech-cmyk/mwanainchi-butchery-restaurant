@@ -53,14 +53,14 @@ function OrderPage() {
       <Link to="/account" className="text-sm text-primary">← My orders</Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-leaf">Order {o.order_number}</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">Order {o.order_number}</p>
           <h1 className="text-4xl font-bold sm:text-5xl">{STATUS_LABEL[o.status]}</h1>
           <p className="mt-2 text-muted-foreground">
             {o.fulfilment === "delivery" ? `Delivery to ${(o as { delivery_zones?: { name: string; eta: string } }).delivery_zones?.name ?? ""} · est. ${(o as { delivery_zones?: { eta: string } }).delivery_zones?.eta ?? ""}` : "Collection from our shop"}
             {o.scheduled_for ? ` · scheduled ${new Date(o.scheduled_for).toLocaleString("en-KE")}` : ""}
           </p>
         </div>
-        <span className="flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm"><span className="h-2 w-2 animate-pulse rounded-full bg-leaf" /> Live updates on</span>
+        <span className="flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm"><span className="h-2 w-2 animate-pulse rounded-full bg-primary" /> Live updates on</span>
       </div>
 
       {!cancelled && (
@@ -68,7 +68,7 @@ function OrderPage() {
           {steps.map((s, i) => (
             <li key={s} className="flex items-center gap-3 sm:flex-col sm:text-center">
               <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2",
-                i <= current ? "border-leaf bg-leaf text-leaf-foreground" : "border-border bg-card text-muted-foreground")}>
+                i <= current ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>
                 {i <= current ? <Check className="h-5 w-5" /> : i + 1}
               </span>
               <span>
@@ -143,7 +143,7 @@ function PaybillBox({ orderId, orderNumber, total, status, code }: { orderId: st
           <li>Enter the confirmation code from the M-Pesa SMS below</li>
         </ol>
       ) : <p>Paybill details are being set up. Please contact us to complete payment.</p>}
-      {status === "verifying" && <p className="font-semibold text-leaf">Code {code} received — our team is confirming your payment.</p>}
+      {status === "verifying" && <p className="font-semibold text-foreground">Code {code} received — our team is confirming your payment.</p>}
       {status === "failed" && <p className="font-semibold text-destructive">We couldn't confirm code {code}. Please check it and send it again.</p>}
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input aria-label="M-Pesa confirmation code" placeholder="e.g. SKL4ABC12D" value={val} maxLength={12} onChange={(e) => setVal(e.target.value.toUpperCase())} className="bg-card" />

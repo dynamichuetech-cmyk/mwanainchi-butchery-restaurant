@@ -117,7 +117,7 @@ function Checkout() {
         <ol className="mb-6 hidden flex-wrap gap-2 sm:mb-8 sm:flex">
           {STEPS.map((s, i) => (
             <li key={s} className={cn("flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold",
-              i === step ? "bg-charcoal text-charcoal-foreground" : i < step ? "bg-leaf text-leaf-foreground" : "bg-muted text-muted-foreground",
+              i === step ? "bg-charcoal text-charcoal-foreground" : i < step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
               i === 2 && fulfil === "collection" && "line-through opacity-50")}>
               {i < step ? <Check className="h-3 w-3" /> : <span>{i + 1}</span>} {s}
             </li>
