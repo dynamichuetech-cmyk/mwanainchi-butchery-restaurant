@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Minus, Plus, Trash2, Tag } from "lucide-react";
@@ -11,14 +12,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useDiscount } from "@/lib/useDiscount";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("cart", matches[0]?.context.shareOrigin),
       { title: "Your cart | Mwanainchi" },
       { name: "description", content: "Review your Mwanainchi order before checkout." },
       { property: "og:title", content: "Your cart | Mwanainchi" },
       { property: "og:description", content: "Review your order before checkout." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
   }),

@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import { formatKES } from "@/lib/pricing";
 import { riderEarnings } from "@/lib/rider-earnings";
 
 export const Route = createFileRoute("/_authenticated/rider/")({
-  head: () => ({ meta: [{ title: "Rider deliveries | Mwanainchi" }, { name: "description", content: "Your authorised Mwanainchi delivery assignments." }, { property: "og:title", content: "Rider deliveries | Mwanainchi" }, { property: "og:description", content: "Assigned deliveries." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: ({ matches }) => ({ meta: [...shareImageMeta("deliveries", matches[0]?.context.shareOrigin),{ title: "Rider deliveries | Mwanainchi" }, { name: "description", content: "Your authorised Mwanainchi delivery assignments." }, { property: "og:title", content: "Rider deliveries | Mwanainchi" }, { property: "og:description", content: "Assigned deliveries." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => { const i = await getAuthIdentity(); if (i.riderStatus !== "approved") throw redirect({ to: "/rider/status" }); },
   component: Rider,
 });

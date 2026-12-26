@@ -1,11 +1,12 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute } from "@tanstack/react-router";
 import { BUTCHERY_CATEGORIES, catalogQuery, useCatalog } from "@/lib/catalog";
 import { CatalogPage } from "@/components/site/CatalogPage";
 
 export const Route = createFileRoute("/butchery")({
   validateSearch: (s: Record<string, unknown>): { category?: string | undefined } => ({ category: typeof s["category"] === "string" ? (s["category"] as string) : undefined }),
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("butchery", matches[0]?.context.shareOrigin),
       { title: "Butchery — Fresh beef, goat, pork & kienyeji chicken | Mwanainchi" },
       { name: "description", content: "Order fresh meat by the kilo. Choose your weight and how you want it cut." },
       { property: "og:title", content: "Mwanainchi Butchery" },

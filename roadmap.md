@@ -22,3 +22,6 @@
 - [ ] Full admin: inventory history, zones, hours, finance reports, staff
 - [ ] Rider portal + live map tracking
 - [ ] Real contact details (phone, address, hours) from the business
+- [x] Refresh homepage headline, live kitchen-hours chip and sticky WhatsApp ordering control — desktop, mobile, pause and reduced-motion checks passed
+- [x] Update trust strip and give every leaf page a distinct share image — ten public-page image URLs verified; private-page metadata covered by code checks
+- [x] Add footer Instagram @mwanainchi_butchery and TikTok @mwanainchi_butchery — link destinations verified

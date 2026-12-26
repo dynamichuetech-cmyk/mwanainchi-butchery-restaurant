@@ -48,3 +48,5 @@ use the editor.
 - Homepage preparation footage uses hosted asset pointers with a poster fallback, muted inline playback and reduced-motion/visibility controls. Why: accessible mobile playback and external-host asset packaging must remain reliable.
 - Manual Paybill payments: customers submit the M-Pesa code via `submit_paybill_code` (sets `verifying`); only admins mark paid. Paybill/account live in store_settings. Why: frontend must never mark electronic payments paid.
 - Section colour comes from tokens: `--primary` is the butchery colour by default and `.theme-kitchen` (kitchen route, kitchen product cards and dialogs) re-points it; the `halal` token is used only for Halal badges; badges use the `sticker` utility. Why: one switch per section, no hard-coded brand colours in components.
+
+- Share images are defined per leaf route; root context supplies the request-derived asset origin without root image tags. Why: each page has a unique preview that resolves on managed and external hosts without exposing private data.

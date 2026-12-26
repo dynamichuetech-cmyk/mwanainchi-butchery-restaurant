@@ -19,6 +19,7 @@ import { Footer } from "@/components/site/Footer";
 import { MobileCartBar } from "@/components/site/MobileCartBar";
 import { WhatsAppWidget } from "@/components/site/WhatsAppWidget";
 import { AuthProvider } from "@/lib/auth";
+import { getShareOrigin } from "@/lib/share-origin.functions";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -84,6 +85,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async () => ({ shareOrigin: await getShareOrigin() }),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or

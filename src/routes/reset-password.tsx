@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -9,14 +10,14 @@ import { authError } from "@/lib/auth-rules";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("reset", matches[0]?.context.shareOrigin),
       { title: "Set a new password | Mwanainchi" },
       { name: "description", content: "Choose a new password for your Mwanainchi account." },
       { property: "og:title", content: "Set a new password | Mwanainchi" },
       { property: "og:description", content: "Choose a new password." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Reset,

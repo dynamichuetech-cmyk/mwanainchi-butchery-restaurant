@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight, BadgeCheck, Beef, Flame, Truck, ShieldCheck, Leaf, Smartphone, Star } from "lucide-react";
@@ -10,8 +11,8 @@ import { img } from "@/lib/images";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("home", matches[0]?.context.shareOrigin),
       { title: "Mwanainchi — Fresh Cuts. Bold Flavours. Delivered." },
       { name: "description", content: "Fresh meat, quality groceries and delicious prepared meals from Mwanainchi, delivered across Nairobi." },
       { property: "og:title", content: "Mwanainchi — Fresh Cuts. Bold Flavours. Delivered." },
@@ -52,7 +53,7 @@ function Home() {
       <section className={CREAM}>
         <div className="border-b">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-5 text-sm font-bold sm:grid-cols-4">
-            {[[BadgeCheck, "100% Halal meat"], [Beef, "Cut fresh daily"], [Truck, "Same-day delivery"], [Smartphone, "M-Pesa Paybill"]].map(([I, t]) => {
+            {[[BadgeCheck, "Halal beef, goat, lamb, chicken & fish"], [Beef, "Cut fresh daily"], [Truck, "Same-day delivery"], [Smartphone, "Pay your way"]].map(([I, t]) => {
               const Icon = I as typeof Beef;
               return <div key={t as string} className="flex items-center gap-2"><Icon className="h-5 w-5 shrink-0 text-primary" /><span className="min-w-0">{t as string}</span></div>;
             })}

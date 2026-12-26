@@ -173,7 +173,7 @@ export function WhatsAppWidget() {
           )}
         >
           <WhatsAppIcon className="h-6 w-6" />
-          <span className="hidden text-sm sm:inline">Order on WhatsApp</span>
+          <span className="text-sm">Order on WhatsApp</span>
         </button>
       )}
 

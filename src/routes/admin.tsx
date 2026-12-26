@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
@@ -6,7 +7,7 @@ import { requireAdminAccess } from '@/lib/auth.functions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
-export const Route=createFileRoute('/admin')({head:()=>({meta:[{title:'Private sign in | Mwanainchi'},{name:'description',content:'Restricted Mwanainchi business access.'},{property:'og:title',content:'Private sign in | Mwanainchi'},{property:'og:description',content:'Restricted business access.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex,nofollow'}]}),component:AdminLogin});
+export const Route=createFileRoute('/admin')({head: ({ matches }) =>({meta:[...shareImageMeta("admin", matches[0]?.context.shareOrigin),{title:'Private sign in | Mwanainchi'},{name:'description',content:'Restricted Mwanainchi business access.'},{property:'og:title',content:'Private sign in | Mwanainchi'},{property:'og:description',content:'Restricted business access.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'},{name:'robots',content:'noindex,nofollow'}]}),component:AdminLogin});
 function AdminLogin(){
  const auth=useAuth(); const navigate=useNavigate();const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [visible,setVisible]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [info,setInfo]=useState('');
  async function forgot(){setError('');setInfo('');if(!/^\S+@\S+\.\S+$/.test(email)){setError('Enter your email above first.');return;}setBusy(true);const {error:e}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/reset-password`});setBusy(false);if(e){setError('Unable to send the reset link. Please try again shortly.');return;}setInfo('If this email has business access, a password reset link is on its way.');}

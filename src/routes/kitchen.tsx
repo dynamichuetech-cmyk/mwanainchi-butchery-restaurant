@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 import { KITCHEN_CATEGORIES, catalogQuery, useCatalog } from "@/lib/catalog";
@@ -6,8 +7,8 @@ import { MealAdvisor } from "@/components/site/MealAdvisor";
 
 export const Route = createFileRoute("/kitchen")({
   validateSearch: (s: Record<string, unknown>): { category?: string | undefined } => ({ category: typeof s["category"] === "string" ? (s["category"] as string) : undefined }),
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("kitchen", matches[0]?.context.shareOrigin),
       { title: "Our Kitchen — Nyama choma, grilled chicken & platters | Mwanainchi" },
       { name: "description", content: "Order prepared meals for delivery, collection or a scheduled time." },
       { property: "og:title", content: "Our Kitchen at Mwanainchi" },

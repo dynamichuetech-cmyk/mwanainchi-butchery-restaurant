@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Logo } from "./Header";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { COUNTER_GREETING, WHATSAPP_LOCAL, waLink } from "@/lib/whatsapp";
+import { Instagram } from "lucide-react";
 
 export function Footer() {
   return (
@@ -10,6 +11,10 @@ export function Footer() {
         <div className="col-span-2 space-y-4 md:col-span-1">
           <Logo light size="lg" />
           <p className="text-sm text-charcoal-foreground/70">Freshness You Can Taste. Quality You Can Trust.</p>
+          <div className="flex flex-wrap gap-3 text-sm font-semibold">
+            <a href="https://www.instagram.com/mwanainchi_butchery/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-charcoal-foreground/25 px-3 py-2 hover:bg-charcoal-foreground/10"><Instagram className="h-4 w-4" />Instagram</a>
+            <a href="https://www.tiktok.com/@mwanainchi_butchery" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-charcoal-foreground/25 px-3 py-2 hover:bg-charcoal-foreground/10"><span aria-hidden="true">♪</span>TikTok</a>
+          </div>
         </div>
         <div>
           <h4 className="mb-3 font-display text-lg">Shop</h4>

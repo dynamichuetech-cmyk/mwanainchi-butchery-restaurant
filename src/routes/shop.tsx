@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute } from "@tanstack/react-router";
 import { catalogQuery, useCatalog } from "@/lib/catalog";
 import { CatalogPage } from "@/components/site/CatalogPage";
@@ -7,8 +8,8 @@ export const Route = createFileRoute("/shop")({
     category: typeof s["category"] === "string" ? (s["category"] as string) : undefined,
     q: typeof s["q"] === "string" ? (s["q"] as string) : undefined,
   }),
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("shop", matches[0]?.context.shareOrigin),
       { title: "Shop All — Meat, meals & drinks | Mwanainchi" },
       { name: "description", content: "Browse every Mwanainchi product: fresh meat, prepared meals and drinks." },
       { property: "og:title", content: "Shop All at Mwanainchi" },

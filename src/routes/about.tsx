@@ -1,10 +1,11 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import platter from "@/assets/platter.jpg";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("about", matches[0]?.context.shareOrigin),
       { title: "About Mwanainchi — Butchery & Kitchen" },
       { name: "description", content: "A modern Kenyan food destination for fresh meat, groceries and prepared meals." },
       { property: "og:title", content: "About Mwanainchi" },

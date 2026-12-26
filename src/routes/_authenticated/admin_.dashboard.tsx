@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,7 @@ import { DiscountsAdmin, InventoryAdmin, ProductsAdmin, SettingsAdmin, ZonesAdmi
 import { PAYMENT_LABEL, STATUS_LABEL, timeline } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/admin_/dashboard")({
-  head: () => ({ meta: [{ title: "Admin | Mwanainchi" }, { name: "description", content: "Mwanainchi authorised business dashboard." }, { property: "og:title", content: "Admin | Mwanainchi" }, { property: "og:description", content: "Mwanainchi business administration." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: ({ matches }) => ({ meta: [...shareImageMeta("dashboard", matches[0]?.context.shareOrigin),{ title: "Admin | Mwanainchi" }, { name: "description", content: "Mwanainchi authorised business dashboard." }, { property: "og:title", content: "Admin | Mwanainchi" }, { property: "og:description", content: "Mwanainchi business administration." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   // UI gate only; the database policies are what actually block non-admins.
   beforeLoad: async () => {
     try { await requireAdminAccess(); }

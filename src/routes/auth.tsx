@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff, ShoppingBag, Bike } from "lucide-react";
@@ -14,14 +15,14 @@ import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined; kind?: "customer" | "rider" | undefined } => ({ redirect: typeof s["redirect"] === "string" ? safeDestination(s["redirect"]) : undefined, kind: s["kind"] === "rider" || (typeof s["redirect"] === "string" && s["redirect"].startsWith('/rider')) ? "rider" : "customer" }),
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("auth", matches[0]?.context.shareOrigin),
       { title: "Sign in | Mwanainchi" },
       { name: "description", content: "Sign in or create your Mwanainchi account." },
       { property: "og:title", content: "Sign in | Mwanainchi" },
       { property: "og:description", content: "Access your orders, addresses and tracking." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,

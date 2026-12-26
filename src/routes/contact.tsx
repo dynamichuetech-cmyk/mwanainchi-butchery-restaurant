@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -10,8 +11,8 @@ import { COUNTER_GREETING, WHATSAPP_LOCAL, waLink } from "@/lib/whatsapp";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
+  head: ({ matches }) => ({
+    meta: [...shareImageMeta("contact", matches[0]?.context.shareOrigin),
       { title: "Contact Mwanainchi" },
       { name: "description", content: "Questions about an order, bulk meat or catering? Send us a message." },
       { property: "og:title", content: "Contact Mwanainchi" },

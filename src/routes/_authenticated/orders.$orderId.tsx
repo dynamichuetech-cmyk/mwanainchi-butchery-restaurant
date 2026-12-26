@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -11,7 +12,7 @@ import { METHOD_LABEL, PAYMENT_LABEL, STATUS_LABEL, timeline } from "@/lib/order
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
-  head: () => ({ meta: [{ title: "Track your order | Mwanainchi" }, { name: "description", content: "View your Mwanainchi order status and receipt." }, { property: "og:title", content: "Track your order | Mwanainchi" }, { property: "og:description", content: "Your Mwanainchi delivery or collection progress." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: ({ matches }) => ({ meta: [...shareImageMeta("order", matches[0]?.context.shareOrigin),{ title: "Track your order | Mwanainchi" }, { name: "description", content: "View your Mwanainchi order status and receipt." }, { property: "og:title", content: "Track your order | Mwanainchi" }, { property: "og:description", content: "Your Mwanainchi delivery or collection progress." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: OrderPage,
 });
 

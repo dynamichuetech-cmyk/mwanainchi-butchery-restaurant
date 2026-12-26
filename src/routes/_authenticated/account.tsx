@@ -1,3 +1,4 @@
+import { shareImageMeta } from "@/lib/share-images";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,7 +18,7 @@ import { getAuthIdentity } from "@/lib/auth.functions";
 
 export const Route = createFileRoute("/_authenticated/account")({
   beforeLoad: async () => { let identity;try{identity=await getAuthIdentity();}catch{throw redirect({to:'/auth'});} if(identity.role==='rider') throw redirect({to:'/rider'}); if(identity.role!=='customer') throw redirect({to:'/auth'}); },
-  head: () => ({ meta: [{ title: "My Account | Mwanainchi" }, { name: "description", content: "Your Mwanainchi orders, addresses and profile." }, { property: "og:title", content: "My Account | Mwanainchi" }, { property: "og:description", content: "Manage your Mwanainchi account." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: ({ matches }) => ({ meta: [...shareImageMeta("account", matches[0]?.context.shareOrigin),{ title: "My Account | Mwanainchi" }, { name: "description", content: "Your Mwanainchi orders, addresses and profile." }, { property: "og:title", content: "My Account | Mwanainchi" }, { property: "og:description", content: "Manage your Mwanainchi account." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
   component: Account,
 });
