@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { catalogQuery, useCatalog } from "@/lib/catalog";
 import { useQueryClient } from "@tanstack/react-query";
 import { kitchenIsOpen } from "@/lib/kitchen-hours";
-import preparationVideo from "@/assets/meat-preparation.mp4.asset.json";
-import preparationPoster from "@/assets/meat-preparation-poster.jpg.asset.json";
+import preparationVideo from "@/assets/counter-preparation.mp4.asset.json";
+import preparationPoster from "@/assets/counter-preparation-poster.jpg.asset.json";
 
 export function PreparationHero() {
   const { settings } = useCatalog();
@@ -17,7 +17,7 @@ export function PreparationHero() {
   const headlines = ["Fresh Cuts.", "Hot Choma.", "Delivered."];
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMotion = () => setRotating(!motion.matches);
+    const onMotion = () => setRotating(!motion.matches && !userPaused.current);
     onMotion();
     setNow(new Date());
     const clock = window.setInterval(() => {
@@ -74,19 +74,20 @@ export function PreparationHero() {
 
   const togglePlayback = () => {
     const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
+    if (!playing && !rotating) {
       userPaused.current = false;
-      void video.play().catch(() => setPlaying(false));
+      setRotating(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (video && !failed) void video.play().catch(() => setPlaying(false));
     } else {
       userPaused.current = true;
-      video.pause();
+      setRotating(false);
+      video?.pause();
     }
   };
 
   return (
     <section className="relative isolate overflow-hidden bg-charcoal text-charcoal-foreground">
-      <img src={preparationPoster.url} alt="Careful preparation of fresh beef on a clean cutting board" width={1280} height={720}
+      <img src={preparationPoster.url} alt="Glowing charcoal on the choma grill" width={720} height={1280}
         className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center] sm:object-center" fetchPriority="high" />
       {!failed && <video ref={videoRef} muted loop playsInline preload="metadata" poster={preparationPoster.url}
         aria-label="Meat cutting and preparation film" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
@@ -107,9 +108,6 @@ export function PreparationHero() {
               {isOpen === null ? "Checking kitchen hours…" : isOpen ? "Kitchen open now" : "Kitchen closed now"}
               {settings && <span className="font-normal text-charcoal-foreground/70">{settings.kitchen_open.slice(0, 5)}–{settings.kitchen_close.slice(0, 5)} EAT</span>}
             </span>
-            <button type="button" onClick={() => setRotating(p => !p)} className="inline-flex items-center gap-1.5 rounded-full border border-charcoal-foreground/25 bg-charcoal/70 px-3 py-2 text-xs font-semibold">
-              {rotating ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}{rotating ? "Pause headlines" : "Play headlines"}
-            </button>
           </div>
           <p className="mt-5 max-w-md text-sm text-charcoal-foreground/90 sm:text-base">From the butcher’s block to the choma grill. Fresh cuts and fire-cooked favourites, delivered to your door.</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -118,12 +116,12 @@ export function PreparationHero() {
           </div>
         </div>
       </div>
-      {!failed && <Button size="icon" variant="outline" onClick={togglePlayback}
-        aria-label={playing ? "Pause preparation video" : "Play preparation video"}
-        title={playing ? "Pause preparation video" : "Play preparation video"}
+      <Button size="icon" variant="outline" onClick={togglePlayback}
+        aria-label={playing || rotating ? "Pause preparation video" : "Play preparation video"}
+        title={playing || rotating ? "Pause preparation video" : "Play preparation video"}
         className="absolute right-4 top-4 border-charcoal-foreground/40 bg-charcoal/60 text-charcoal-foreground hover:bg-charcoal hover:text-charcoal-foreground sm:bottom-5 sm:top-auto">
-        {playing ? <Pause /> : <Play />}
-      </Button>}
+        {playing || rotating ? <Pause /> : <Play />}
+      </Button>
     </section>
   );
 }

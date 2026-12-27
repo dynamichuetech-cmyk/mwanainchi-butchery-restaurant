@@ -1,4 +1,6 @@
 # Mwanainchi 2.0 roadmap
+- [x] Replace homepage video and remove the separate headline-pause message; desktop/mobile playback, shared motion control and reduced motion checked
+- [x] Repair Vercel asset source; 18 assets downloaded and Vercel Build Output API v3, server function, logo, video and poster verified
 - [x] Add an 8-second clean meat-cutting and preparation video to the homepage; desktop/mobile playback, pause/resume, shopping link and reduced-motion checks passed
 - [ ] Replace generic product photos with genuine product photos — blocked: waiting for the business's photo uploads
 - [x] Package every hosted asset during external builds; download verified and desktop/mobile logo delivery simulated successfully

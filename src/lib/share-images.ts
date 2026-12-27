@@ -1,4 +1,4 @@
-import home from "@/assets/meat-preparation-poster.jpg.asset.json";
+import home from "@/assets/counter-preparation-poster.jpg.asset.json";
 import butchery from "@/assets/beef-ribs.png.asset.json";
 import kitchen from "@/assets/platter.jpg";
 import shop from "@/assets/whole-chicken.jpg.asset.json";

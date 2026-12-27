@@ -1,5 +1,12 @@
 # Mwanainchi 2.0 — Vercel deployment notes
 
+## Asset-download repair (27 Dec 2026)
+- External builds now use `https://mwanainchi-butchery-restaurant.lovable.app` as their default asset source, not the sign-in-protected preview. `LOVABLE_ASSET_ORIGIN`, if set in Vercel, must also point to that public origin (or be removed to use the default).
+- The uploaded homepage video and its matching poster are included by the existing asset-packaging step. Keep Output Directory override disabled; `VERCEL=1` selects Nitro's Vercel preset.
+- GitHub sync must reach Vercel's connected deployment branch. This change does not swap the live database: set the public/server configuration variables listed below for both Preview and Production to your chosen database, then redeploy.
+- A successful local external build is not a confirmed deployment on Vercel. If Vercel still fails, provide its latest build log and exact deployment URL.
+- Verification: 51 tests passed; desktop/mobile uploaded-video playback and reduced-motion behavior passed. A clean external build (without Lovable sandbox flags) produced `.vercel/output/config.json` version 3, a server function, and the packaged logo, video and poster after downloading all 18 assets. The existing production URL still returned HTTP 500 during this check; its runtime cause and a fresh deployed version remain unverified.
+
 ## Latest check (12 Nov 2026, 21:09 UTC) — code is deployed, backend wiring is not
 - **No redeploy was needed.** Vercel already built and deployed the newest commit automatically: GitHub reports commit `406743c` ("Use direct Google sign-in outside Lovable hosting") with the Vercel status `success / Deployment has completed`. The working tree is clean and `main` matches that commit, so there is nothing newer to ship.
 - **Verified live on `https://mwanainchi-butchery-restaurant.vercel.app`:** `/`, `/shop`, `/admin` return 200 and `/auth` answers 307 to `/auth?kind=customer` (normal). The header logo loads from its own packaged path (image reads 500x500), product/hero photos load, and no browser page errors were recorded. The signed-in dashboard file served by Vercel contains the **Admins** tab code (`list_admins`, `set_admin_role`, "Grant access", `super_admin`), identical to a fresh local build, so super-admin management is live. The private `/admin` sign-in form rejects a wrong password with the normal message instead of a server failure.

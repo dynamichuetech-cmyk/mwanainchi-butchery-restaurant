@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const ASSET_PREFIX = '/__l5e/assets-v1/';
-const DEFAULT_ORIGIN = 'https://id-preview--d90d8e74-5294-45c9-8913-f10c121b1088.lovable.app';
+const DEFAULT_ORIGIN = 'https://mwanainchi-butchery-restaurant.lovable.app';
 type Pointer = { url: string; content_type?: string; size?: number; original_filename?: string };
 
 // External hosts lack Lovable's asset proxy. Keep the original pointer URLs
