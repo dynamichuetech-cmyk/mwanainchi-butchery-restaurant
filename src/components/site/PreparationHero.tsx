@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Clock, Pause, Play } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "@/lib/catalog";
 import { shouldAutoloadVideo, type VideoConnection } from "@/lib/video-loading";
@@ -13,18 +13,18 @@ export function PreparationHero() {
   const posterRef = useRef<HTMLImageElement>(null);
   const [posterReady, setPosterReady] = useState(false);
   const [videoEnabled, setVideoEnabled] = useState(false);
-  const explicitlyPlaying = useRef(false);
   const [now, setNow] = useState<Date | null>(null);
   const [headline, setHeadline] = useState(0);
   const [rotating, setRotating] = useState(false);
   const headlines = ["Fresh Cuts.", "Hot Choma.", "Delivered."];
+
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: VideoConnection & EventTarget }).connection;
     const onMotion = () => {
       const allowed = shouldAutoloadVideo(connection, motion.matches);
-      setVideoEnabled(allowed || explicitlyPlaying.current);
-      setRotating(allowed && !userPaused.current);
+      setVideoEnabled(allowed);
+      setRotating(allowed);
     };
     onMotion();
     if (posterRef.current?.complete) setPosterReady(true);
@@ -40,6 +40,7 @@ export function PreparationHero() {
       connection?.removeEventListener("change", onMotion);
     };
   }, []);
+
   useEffect(() => {
     if (!rotating) return;
     const timer = window.setInterval(() => {
@@ -47,10 +48,9 @@ export function PreparationHero() {
     }, 3000);
     return () => clearInterval(timer);
   }, [rotating]);
+
   const isOpen = settings && now ? kitchenIsOpen(settings.kitchen_open, settings.kitchen_close, now) : null;
   const videoRef = useRef<HTMLVideoElement>(null);
-  const userPaused = useRef(false);
-  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -58,9 +58,7 @@ export function PreparationHero() {
     if (!video) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const playIfAllowed = () => {
-      if ((!reducedMotion.matches || explicitlyPlaying.current) && !userPaused.current && !document.hidden) {
-        void video.play().catch(() => setPlaying(false));
-      }
+      if (!reducedMotion.matches && !document.hidden) void video.play().catch(() => {});
     };
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) playIfAllowed();
@@ -85,29 +83,14 @@ export function PreparationHero() {
     };
   }, [videoEnabled, posterReady]);
 
-  const togglePlayback = () => {
-    const video = videoRef.current;
-    if (!playing && !rotating) {
-      userPaused.current = false;
-      explicitlyPlaying.current = true;
-      setVideoEnabled(true);
-      setRotating(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      if (video && !failed) void video.play().catch(() => setPlaying(false));
-    } else {
-      userPaused.current = true;
-      setRotating(false);
-      video?.pause();
-    }
-  };
-
   return (
     <section className="relative isolate overflow-hidden bg-charcoal text-charcoal-foreground">
       <img ref={posterRef} src={preparationPoster.url} alt="Glowing charcoal on the choma grill" width={720} height={1280}
         onLoad={() => setPosterReady(true)} onError={() => setPosterReady(true)}
         className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center] sm:object-center" fetchPriority="high" />
       {!failed && videoEnabled && posterReady && <video ref={videoRef} muted loop playsInline preload="none" poster={preparationPoster.url}
-        aria-label="Meat cutting and preparation film" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onError={() => { setFailed(true); setPlaying(false); }}
+        aria-label="Meat cutting and preparation film"
+        onError={() => setFailed(true)}
         className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] sm:object-center">
         <source src={preparationVideo.url} type="video/mp4" />
       </video>}
@@ -132,12 +115,6 @@ export function PreparationHero() {
           </div>
         </div>
       </div>
-      <Button size="icon" variant="outline" onClick={togglePlayback}
-        aria-label={playing || rotating ? "Pause preparation video" : "Play preparation video"}
-        title={playing || rotating ? "Pause preparation video" : "Play preparation video"}
-        className="absolute right-4 top-4 border-charcoal-foreground/40 bg-charcoal/60 text-charcoal-foreground hover:bg-charcoal hover:text-charcoal-foreground sm:bottom-5 sm:top-auto">
-        {playing || rotating ? <Pause /> : <Play />}
-      </Button>
     </section>
   );
 }
