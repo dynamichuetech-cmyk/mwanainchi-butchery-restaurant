@@ -21,7 +21,7 @@ export function ProductCard({ product, onOpen }: { product: Product; onOpen: () 
       className={cn("group flex flex-col overflow-hidden rounded-2xl bg-card text-left text-card-foreground shadow-warm transition hover:-translate-y-1 disabled:opacity-60", product.section === "kitchen" && "theme-kitchen")}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        <img src={img(product.image_key)} alt={product.name} loading="lazy" width={1024} height={768}
+        <img src={img(product.image_key)} alt={product.name} loading="lazy" decoding="async" width={1024} height={768}
           className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         {promo && <span className="sticker absolute bottom-2 left-2 bg-primary text-primary-foreground">Offer</span>}
         {product.halal && <span className="sticker absolute right-2 top-2 bg-halal text-halal-foreground"><BadgeCheck className="h-3.5 w-3.5" />Halal</span>}

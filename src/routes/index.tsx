@@ -65,7 +65,7 @@ function Home() {
             {CATS.map((c) => (
               <Link key={c.label} to={c.to} search={{ category: c.cat, ...(c.to === "/shop" ? { q: undefined } : {}) } as never}
                 className="group relative aspect-[3/4] w-36 shrink-0 overflow-hidden rounded-2xl sm:w-48 lg:w-56">
-                <img src={img(c.key)} alt={c.label} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                <img src={img(c.key)} alt={c.label} loading="lazy" decoding="async" width={600} height={800} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 to-transparent" />
                 <span className="absolute bottom-3 left-3 right-3 font-display text-lg font-bold text-charcoal-foreground">{c.label}</span>
               </Link>

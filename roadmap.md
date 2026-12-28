@@ -1,4 +1,5 @@
 # Mwanainchi 2.0 roadmap
+- [x] Optimize homepage video and 13 photos, avoid background catalogue polling; desktop/320px/393px layout, data-saving playback and sticky buttons verified; 55 tests passed
 - [x] Replace homepage video and remove the separate headline-pause message; desktop/mobile playback, shared motion control and reduced motion checked
 - [x] Repair Vercel asset source; 18 assets downloaded and Vercel Build Output API v3, server function, logo, video and poster verified
 - [x] Add an 8-second clean meat-cutting and preparation video to the homepage; desktop/mobile playback, pause/resume, shopping link and reduced-motion checks passed

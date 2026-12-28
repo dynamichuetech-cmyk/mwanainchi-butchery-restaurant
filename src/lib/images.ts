@@ -6,19 +6,19 @@ import fish from "@/assets/fish.jpg";
 import pork from "@/assets/pork.jpg";
 import platter from "@/assets/platter.jpg";
 import drinks from "@/assets/drinks.jpg";
-import beefMince from "@/assets/beef-mince.png.asset.json";
-import beefRibs from "@/assets/beef-ribs.png.asset.json";
-import freshTilapia from "@/assets/fresh-tilapia.jpg.asset.json";
-import goatShoulder from "@/assets/goat-shoulder.webp.asset.json";
-import goatRibs from "@/assets/goat-ribs.webp.asset.json";
-import lambChops from "@/assets/lamb-chops.png.asset.json";
-import chickenDrumsticks from "@/assets/chicken-drumsticks.jpeg.asset.json";
-import beefCuts from "@/assets/beef-cuts.jpg.asset.json";
-import porkCuts from "@/assets/pork-cuts.jpg.asset.json";
-import chickenCuts from "@/assets/chicken-cuts.jpg.asset.json";
-import fishCuts from "@/assets/fish-cuts.jpg.asset.json";
-import goatCuts from "@/assets/goat-cuts.jpg.asset.json";
-import wholeChicken from "@/assets/whole-chicken.jpg.asset.json";
+import beefMince from "@/assets/beef-mince-optimized.webp.asset.json";
+import beefRibs from "@/assets/beef-ribs-optimized.webp.asset.json";
+import freshTilapia from "@/assets/fresh-tilapia-optimized.webp.asset.json";
+import goatShoulder from "@/assets/goat-shoulder-optimized.webp.asset.json";
+import goatRibs from "@/assets/goat-ribs-optimized.webp.asset.json";
+import lambChops from "@/assets/lamb-chops-optimized.webp.asset.json";
+import chickenDrumsticks from "@/assets/chicken-drumsticks-optimized.webp.asset.json";
+import beefCuts from "@/assets/beef-cuts-optimized.webp.asset.json";
+import porkCuts from "@/assets/pork-cuts-optimized.webp.asset.json";
+import chickenCuts from "@/assets/chicken-cuts-optimized.webp.asset.json";
+import fishCuts from "@/assets/fish-cuts-optimized.webp.asset.json";
+import goatCuts from "@/assets/goat-cuts-optimized.webp.asset.json";
+import wholeChicken from "@/assets/whole-chicken-optimized.webp.asset.json";
 
 export const images: Record<string, string> = {
   hero, beef, chicken, burger, fish, pork, platter, drinks,
