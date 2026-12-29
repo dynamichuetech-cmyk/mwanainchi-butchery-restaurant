@@ -1,5 +1,19 @@
 # Mwanainchi 2.0 — Vercel deployment notes
 
+## Vercel database connection (29 Dec 2026)
+- Vercel is pinned to the shop's own Supabase project: `https://scswdqcpflflhqghrzjb.supabase.co` (project ID `scswdqcpflflhqghrzjb`). The Lovable preview keeps using Lovable Cloud.
+- `bun run build` now checks the database target before bundling. On Vercel, missing or mismatched settings stop the build instead of silently using the repository's Lovable Cloud defaults.
+- In **Vercel → Project → Settings → Environment Variables**, set these for **both Preview and Production**:
+  - `SUPABASE_URL` = `https://scswdqcpflflhqghrzjb.supabase.co`
+  - `VITE_SUPABASE_URL` = the same project origin
+  - `VITE_SUPABASE_PROJECT_ID` = `scswdqcpflflhqghrzjb`
+  - `SUPABASE_PUBLISHABLE_KEY` = the own project's publishable key
+  - `VITE_SUPABASE_PUBLISHABLE_KEY` = the same publishable key
+- Use the project origin only, without `/rest/v1/`. Do not use a secret/service key for either publishable-key variable, and do not add a database password to Vercel.
+- Save the variables and redeploy; existing deployments do not change retroactively. Add the Vercel production and controlled Preview origins to the own project's Auth Site URL/redirect allowlist, including `/auth` and `/reset-password` destinations.
+- No Vercel connection or deployment token is available here, so saving those Vercel settings and triggering the redeploy remain user actions.
+
+
 ## Asset-download repair (27 Dec 2026)
 - External builds now use `https://mwanainchi-butchery-restaurant.lovable.app` as their default asset source, not the sign-in-protected preview. `LOVABLE_ASSET_ORIGIN`, if set in Vercel, must also point to that public origin (or be removed to use the default).
 - The uploaded homepage video and its matching poster are included by the existing asset-packaging step. Keep Output Directory override disabled; `VERCEL=1` selects Nitro's Vercel preset.
