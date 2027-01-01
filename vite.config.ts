@@ -10,6 +10,12 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  vite: {
+    server: {
+      // Trust only this v0 sandbox, not every external hostname.
+      allowedHosts: ["sb-6nhj5cj0khnf.vercel.run"],
+    },
+  },
   // Vercel supplies this for both Preview and Production builds.
   // Lovable's configuration retains its managed target in the sandbox.
   nitro: process.env['VERCEL'] === "1" ? { preset: "vercel" } : true,
