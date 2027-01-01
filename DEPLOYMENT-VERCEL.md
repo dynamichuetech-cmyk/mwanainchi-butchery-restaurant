@@ -15,6 +15,18 @@
 - **Response headers:** `vercel.json` adds `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Frame-Options: SAMEORIGIN` and a `Permissions-Policy` that keeps geolocation for rider tracking.
 - Verification on this change: `tsc --noEmit` clean, `bun run test` 64 passed. Saving the Vercel variables and redeploying remain owner actions.
 
+## Production database provisioned (1 Jan 2027)
+- Schema created in `cjttlniawtxftmloskhr` from the repo's Drizzle migrations (tables, triggers, RLS policies, admin functions, 37 policies, private `product-images` bucket) in one transaction; every public table has RLS.
+- Catalogue copied from the Lovable Cloud public API with exact row comparison: 22 products, 4 delivery zones, 1 store settings row. Products use bundled image keys; no uploaded-image rows exist.
+- Deliberately not copied: Auth accounts (the old 8 users), profiles, roles, rider records, addresses, orders, payments, contact messages and discount codes. The new project starts with 0 users and 0 orders.
+- Owner actions still needed:
+  1. Rotate the database password shared in chat on 1 Jan 2027 (Supabase → Project Settings → Database).
+  2. Create the first account through site sign-up, then grant it a role in Supabase SQL Editor: `insert into public.user_roles (user_id, role) values ('<auth user uuid>', 'super_admin') on conflict do nothing;` The migration's automatic admin grant for a personal email is intentionally stripped for external provisioning.
+  3. Supabase → Authentication → URL Configuration: set the Site URL and redirect allowlist to the Vercel production domain (plus any controlled preview domains), e.g. `https://mwanainchi-butchery-restaurant.vercel.app/**`. Configure Google OAuth and email templates if used; none were copied.
+  4. Save the five Supabase variables in Vercel for Preview and Production, then redeploy.
+- The direct database host `db.cjttlniawtxftmloskhr.supabase.co` is IPv6-only; from this workspace the session pooler `aws-1-eu-west-1.pooler.supabase.com:5432` (user `postgres.cjttlniawtxftmloskhr`) worked. Keep any connection string server-side only, never `VITE_*`.
+- Verification after provisioning: the Data API with the project's publishable key returns 22 products, 4 zones, 1 settings row, 0 orders/profiles and denies anonymous `user_roles`; dev preview `/`, `/shop`, `/butchery` and `/auth` render from the new project with no browser errors; `bun run test` 65 passed; `scripts/verify-vercel-database.ts` passes with the new env values.
+
 ## Vercel database connection (29 Dec 2026)
 - Vercel is pinned to the shop's own Supabase project. **Superseded 1 Jan 2027:** the production project is now `https://cjttlniawtxftmloskhr.supabase.co` (project ID `cjttlniawtxftmloskhr`), not the earlier `scswdqcpflflhqghrzjb`. The Lovable preview keeps using Lovable Cloud.
 - `bun run build` now checks the database target before bundling. On Vercel, missing or mismatched settings stop the build instead of silently using the repository's Lovable Cloud defaults.
