@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-ro
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, CreditCard, Smartphone, Banknote, Truck, Store, AlertTriangle } from "lucide-react";
+import { Check, Smartphone, Banknote, Truck, Store, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +11,7 @@ import { useCart } from "@/lib/cart";
 import { catalogQuery, useCatalog } from "@/lib/catalog";
 import { deliveryFee, formatKES, formatQty, lineTotal } from "@/lib/pricing";
 import { useDiscount } from "@/lib/useDiscount";
+import type { PaymentMethod } from "@/lib/payment-methods";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/checkout")({
 });
 
 const STEPS = ["Your details", "Delivery or collection", "Delivery area", "Payment", "Review"];
-type Method = "mpesa" | "paybill" | "card" | "cash";
+type Method = PaymentMethod;
 
 function Checkout() {
   const cart = useCart();
@@ -42,8 +43,7 @@ function Checkout() {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [zoneId, setZoneId] = useState("");
-  const [method, setMethod] = useState<Method>("mpesa");
-  const [mpesa, setMpesa] = useState("");
+  const [method, setMethod] = useState<Method>("paybill");
 
   const { data: addresses = [] } = useQuery({
     queryKey: ["addresses", user.id],
@@ -52,7 +52,6 @@ function Checkout() {
   useEffect(() => {
     if (profile) setC((x) => ({ ...x, name: x.name || profile.full_name || "", phone: x.phone || profile.phone || "" }));
   }, [profile]);
-  useEffect(() => { if (!mpesa && c.phone) setMpesa(c.phone); }, [c.phone]);
 
   const discount = useDiscount(cart.discountCode, cart.subtotal);
   const zone = zones.find((z) => z.id === zoneId);
@@ -78,7 +77,6 @@ function Checkout() {
       if (!zone) return "Choose your delivery area";
       if (belowMin) return `Minimum order for ${zone.name} is ${formatKES(Number(zone.min_order))}`;
     }
-    if (step === 3 && method === "mpesa" && !phoneOk(mpesa)) return "Enter the M-Pesa number to charge";
     return null;
   };
   const next = () => {
@@ -97,7 +95,7 @@ function Checkout() {
         fulfilment: fulfil, scheduled_for: when === "later" ? new Date(sched).toISOString() : "",
         contact: { name: c.name.trim(), phone: c.phone.trim(), email: c.email.trim() },
         zone_id: zoneId, address: address.trim(), delivery_notes: notes.trim(),
-        payment_method: method, mpesa_phone: method === "mpesa" ? mpesa.trim() : "",
+        payment_method: method, mpesa_phone: "",
         discount_code: cart.discountCode,
       },
     });
@@ -184,13 +182,10 @@ function Checkout() {
             <>
               <h2 className="text-2xl font-bold">How would you like to pay?</h2>
               <div className="grid gap-3">
-                <Choice active={method === "mpesa"} onClick={() => setMethod("mpesa")} icon={<Smartphone />} title="M-Pesa" sub="You'll get a payment prompt on your phone" />
-                <Choice active={method === "paybill"} onClick={() => setMethod("paybill")} icon={<Smartphone />} title="M-Pesa Paybill" sub="Pay yourself via Lipa na M-Pesa, then enter the confirmation code" />
-                <Choice active={method === "card"} onClick={() => setMethod("card")} icon={<CreditCard />} title="Card" sub="Visa or Mastercard via secure hosted checkout" />
+                <Choice active={method === "paybill"} onClick={() => setMethod("paybill")} icon={<Smartphone />} title="M-Pesa Paybill" sub="Pay via Lipa na M-Pesa, then enter the confirmation code" />
                 <Choice active={method === "cash"} onClick={() => setMethod("cash")} icon={<Banknote />} title={fulfil === "delivery" ? "Cash on delivery" : "Pay on collection"} sub="Pay when your order arrives" />
               </div>
               {method === "paybill" && <p className="rounded-xl bg-muted p-3 text-sm">After you place the order we'll show you the Paybill and account number to pay to. Your order is marked paid once our team confirms the payment.</p>}
-              {method === "mpesa" && <Input placeholder="M-Pesa number" value={mpesa} onChange={(e) => setMpesa(e.target.value)} />}
             </>
           )}
           {step === 4 && (
@@ -201,7 +196,7 @@ function Checkout() {
                 <Info l="Fulfilment" v={fulfil === "delivery" ? `Delivery to ${zone?.name}` : "Collection"} />
                 <Info l="When" v={when === "asap" ? "As soon as possible" : new Date(sched).toLocaleString("en-KE")} />
                 {fulfil === "delivery" && <Info l="Address" v={address} />}
-                <Info l="Payment" v={method === "mpesa" ? `M-Pesa (${mpesa})` : method === "paybill" ? "M-Pesa Paybill" : method === "card" ? "Card" : "Cash"} />
+                <Info l="Payment" v={method === "paybill" ? "M-Pesa Paybill" : fulfil === "delivery" ? "Cash on delivery" : "Pay on collection"} />
               </dl>
             </>
           )}

@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { resolveRole } from './auth-rules';
+import { paymentMethodSchema } from './payment-methods';
 import { z } from 'zod';
 
 export const getAuthIdentity = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -33,7 +34,7 @@ const orderInput = z.object({
   fulfilment: z.enum(['delivery', 'collection']), scheduled_for: z.string(),
   contact: z.object({ name: z.string().trim().min(1), phone: z.string().min(1), email: z.string() }),
   zone_id: z.string(), address: z.string(), delivery_notes: z.string(),
-  payment_method: z.enum(['mpesa', 'paybill', 'card', 'cash']), mpesa_phone: z.string(), discount_code: z.string(),
+  payment_method: paymentMethodSchema, mpesa_phone: z.string(), discount_code: z.string(),
 });
 export const submitOrder = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(orderInput).handler(async ({ data, context }) => {
   const { data: user, error: authError } = await context.supabase.auth.getUser();

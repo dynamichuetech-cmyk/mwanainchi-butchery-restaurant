@@ -1,4 +1,4 @@
-import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readdir, readFile, mkdir, writeFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -6,8 +6,6 @@ const ASSET_PREFIX = '/__l5e/assets-v1/';
 const DEFAULT_ORIGIN = 'https://mwanainchi-butchery-restaurant.lovable.app';
 type Pointer = { url: string; content_type?: string; size?: number; original_filename?: string };
 
-// External hosts lack Lovable's asset proxy. Keep the original pointer URLs
-// and materialise their immutable files into public only during external builds.
 export function assetDownload(pointer: Pointer, origin = DEFAULT_ORIGIN) {
   if (typeof pointer.url !== 'string' || !pointer.url.startsWith(ASSET_PREFIX)) return null;
   const source = new URL(origin);
@@ -31,7 +29,33 @@ async function pointers(directory: string): Promise<string[]> {
   return files;
 }
 
-export async function prepareHostedAssets(root = process.cwd()) {
+// Builds and hosts serve the committed copies in public/, so packaging never depends on an external origin.
+export async function verifyHostedAssets(root = process.cwd()) {
+  const files = [...await pointers(resolve(root, 'src')), ...await pointers(resolve(root, 'public'))];
+  const problems: string[] = [];
+  for (const file of files) {
+    const pointer: Pointer = JSON.parse(await readFile(file, 'utf8'));
+    const asset = assetDownload(pointer);
+    if (!asset) continue;
+    const destination = resolve(root, 'public', asset.publicPath);
+    try {
+      const info = await stat(destination);
+      if (!info.isFile() || info.size === 0 || (pointer.size && info.size !== pointer.size)) {
+        problems.push(`${pointer.original_filename ?? asset.publicPath} (size mismatch)`);
+      }
+    } catch {
+      problems.push(pointer.original_filename ?? asset.publicPath);
+    }
+  }
+  if (problems.length) {
+    throw new Error(`Self-hosted assets are missing or invalid in public/: ${problems.join(', ')}`);
+  }
+  console.log(`Verified ${files.length} self-hosted assets in public/.`);
+  return files.length;
+}
+
+// Opt-in refresh for maintainers when new Lovable-hosted assets are added to src/assets.
+export async function downloadHostedAssets(root = process.cwd()) {
   const files = [...await pointers(resolve(root, 'src')), ...await pointers(resolve(root, 'public'))];
   let count = 0;
   for (const file of files) {
@@ -52,9 +76,10 @@ export async function prepareHostedAssets(root = process.cwd()) {
     await writeFile(destination, bytes);
     count++;
   }
-  console.log(`Prepared ${count} hosted assets for external deployment.`);
+  console.log(`Downloaded ${count} hosted assets into public/.`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href && process.env['VERCEL'] === '1') {
-  await prepareHostedAssets();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  if (process.argv.includes('--download')) await downloadHostedAssets();
+  else await verifyHostedAssets();
 }

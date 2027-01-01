@@ -1,5 +1,19 @@
 # Mwanainchi 2.0 — Vercel deployment notes
 
+## Production readiness (1 Jan 2027)
+- **Source of truth stays the shop's own Supabase project** `scswdqcpflflhqghrzjb` (`https://scswdqcpflflhqghrzjb.supabase.co`), as pinned by `scripts/verify-vercel-database.ts` and the earlier data/account transfer notes below. The Lovable Cloud project is only the Lovable preview backend.
+- **`.env` is no longer tracked.** Local env files and `.env.example` document the five required values. On Vercel, set for **Preview and Production** then redeploy:
+  - `SUPABASE_URL` = `https://scswdqcpflflhqghrzjb.supabase.co`
+  - `VITE_SUPABASE_URL` = `https://scswdqcpflflhqghrzjb.supabase.co`
+  - `VITE_SUPABASE_PROJECT_ID` = `scswdqcpflflhqghrzjb`
+  - `SUPABASE_PUBLISHABLE_KEY` = the shop project's publishable key (`sb_publishable_…`, Supabase → Project Settings → API Keys)
+  - `VITE_SUPABASE_PUBLISHABLE_KEY` = the same publishable key
+- **Payments:** checkout now offers only M-Pesa Paybill (confirmed by an admin after the customer submits the code) and cash. Card and automatic M-Pesa prompt options were removed from `checkout.tsx`, the order page promises, marketing copy and the `submitOrder` validation; legacy card/STK orders in `awaiting_payment` show a contact-us note instead of a false promise.
+- **AI meal advisor** now uses Vercel AI Gateway through the AI SDK (`openai/gpt-6.3-astra`), authenticating automatically with the Vercel deployment's OIDC token. `LOVABLE_API_KEY` is no longer needed; set `AI_GATEWAY_API_KEY` only for non-Vercel hosts.
+- **Assets are self-hosted:** the 28 referenced hosted assets are committed under `public/__l5e/assets-v1/`. Builds verify those local files instead of downloading from `lovable.app`; `bun scripts/prepare-hosted-assets.ts --download` is an explicit maintainer refresh for new Lovable-hosted assets.
+- **Response headers:** `vercel.json` adds `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Frame-Options: SAMEORIGIN` and a `Permissions-Policy` that keeps geolocation for rider tracking.
+- Verification on this change: `tsc --noEmit` clean, `bun run test` 64 passed. Saving the Vercel variables and redeploying remain owner actions.
+
 ## Vercel database connection (29 Dec 2026)
 - Vercel is pinned to the shop's own Supabase project: `https://scswdqcpflflhqghrzjb.supabase.co` (project ID `scswdqcpflflhqghrzjb`). The Lovable preview keeps using Lovable Cloud.
 - `bun run build` now checks the database target before bundling. On Vercel, missing or mismatched settings stop the build instead of silently using the repository's Lovable Cloud defaults.

@@ -82,10 +82,10 @@ function OrderPage() {
       )}
 
       {o.payment_method === "paybill" && ["awaiting_payment", "verifying", "failed"].includes(o.payment_status) && <PaybillBox orderId={o.id} orderNumber={o.order_number} total={Number(o.total)} status={o.payment_status} code={o.mpesa_code} />}
-      {o.payment_status === "awaiting_payment" && o.payment_method !== "paybill" && (
+      {o.payment_status === "awaiting_payment" && !["paybill", "cash"].includes(o.payment_method) && (
         <div className="mt-8 flex gap-3 rounded-2xl border border-primary bg-primary/10 p-5 text-sm">
           <Info className="h-5 w-5 shrink-0 text-primary" />
-          <p>{o.payment_method === "mpesa" ? `We'll send an M-Pesa prompt to ${o.mpesa_phone}. Your order is confirmed as paid only once Safaricom confirms the payment.` : "You'll be sent a secure card payment link. Your order is marked paid only after the payment provider confirms it."}</p>
+          <p>This order used a payment method we no longer offer. Please <Link to="/contact" className="text-primary underline">contact us</Link> to complete payment, or place a new order with M-Pesa Paybill or cash.</p>
         </div>
       )}
 
