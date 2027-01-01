@@ -38,6 +38,14 @@ describe('Vercel database configuration', () => {
       .toContain(`SUPABASE_URL must be ${VERCEL_DATABASE.url} (the project origin, without /rest/v1/).`);
   });
 
+  it('rejects a Postgres connection string in place of the project origin', () => {
+    const errors = vercelDatabaseErrors({
+      ...validEnvironment(),
+      VITE_SUPABASE_URL: `postgresql://postgres:password@db.${VERCEL_DATABASE.projectId}.supabase.co:5432/postgres`,
+    });
+    expect(errors).toContain(`VITE_SUPABASE_URL must be ${VERCEL_DATABASE.url} (the project origin, without /rest/v1/).`);
+  });
+
   it('rejects mismatched publishable keys without printing their values', () => {
     const environment = { ...validEnvironment(), VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_do_not_print' };
     expect(vercelDatabaseErrors(environment)).toContain(

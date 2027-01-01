@@ -3,8 +3,8 @@ import { pathToFileURL } from 'node:url';
 
 // Public project coordinates only. Publishable keys stay in Vercel settings.
 export const VERCEL_DATABASE = {
-  url: 'https://scswdqcpflflhqghrzjb.supabase.co',
-  projectId: 'scswdqcpflflhqghrzjb',
+  url: 'https://cjttlniawtxftmloskhr.supabase.co',
+  projectId: 'cjttlniawtxftmloskhr',
 } as const;
 
 export type DeploymentEnvironment = Record<string, string | undefined>;

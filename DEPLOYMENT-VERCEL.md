@@ -1,13 +1,14 @@
 # Mwanainchi 2.0 — Vercel deployment notes
 
 ## Production readiness (1 Jan 2027)
-- **Source of truth stays the shop's own Supabase project** `scswdqcpflflhqghrzjb` (`https://scswdqcpflflhqghrzjb.supabase.co`), as pinned by `scripts/verify-vercel-database.ts` and the earlier data/account transfer notes below. The Lovable Cloud project is only the Lovable preview backend.
+- **Source of truth is the production Supabase project** `cjttlniawtxftmloskhr` (`https://cjttlniawtxftmloskhr.supabase.co`), confirmed by the owner on 1 Jan 2027 and pinned in `scripts/verify-vercel-database.ts`. This supersedes the earlier `scswdqcpflflhqghrzjb` pin and the Lovable Cloud project `uqqnxcmzathracgkmskt`, which is only the Lovable preview backend. The project must contain the shop's schema and data (products, orders, profiles, storage buckets, RLS policies) before launch.
 - **`.env` is no longer tracked.** Local env files and `.env.example` document the five required values. On Vercel, set for **Preview and Production** then redeploy:
-  - `SUPABASE_URL` = `https://scswdqcpflflhqghrzjb.supabase.co`
-  - `VITE_SUPABASE_URL` = `https://scswdqcpflflhqghrzjb.supabase.co`
-  - `VITE_SUPABASE_PROJECT_ID` = `scswdqcpflflhqghrzjb`
-  - `SUPABASE_PUBLISHABLE_KEY` = the shop project's publishable key (`sb_publishable_…`, Supabase → Project Settings → API Keys)
+  - `SUPABASE_URL` = `https://cjttlniawtxftmloskhr.supabase.co`
+  - `VITE_SUPABASE_URL` = `https://cjttlniawtxftmloskhr.supabase.co`
+  - `VITE_SUPABASE_PROJECT_ID` = `cjttlniawtxftmloskhr`
+  - `SUPABASE_PUBLISHABLE_KEY` = the project's publishable key (`sb_publishable_…`, Supabase → Project Settings → API Keys)
   - `VITE_SUPABASE_PUBLISHABLE_KEY` = the same publishable key
+- **Never use a Postgres connection string (`postgresql://postgres:…@db.<ref>.supabase.co:5432/postgres`) in this app.** The browser and server clients use `@supabase/supabase-js` against the HTTPS project origin with the publishable key, so RLS and user sessions apply. A direct Postgres URI would embed a database password in the client if given a `VITE_` prefix, bypasses RLS, and is rejected by the build guard. There is no runtime need for it; if a future migration tool needs one, store it only as a server-only Vercel secret. The password shared in chat on 1 Jan 2027 must be rotated in Supabase → Project Settings → Database.
 - **Payments:** checkout now offers only M-Pesa Paybill (confirmed by an admin after the customer submits the code) and cash. Card and automatic M-Pesa prompt options were removed from `checkout.tsx`, the order page promises, marketing copy and the `submitOrder` validation; legacy card/STK orders in `awaiting_payment` show a contact-us note instead of a false promise.
 - **AI meal advisor** now uses Vercel AI Gateway through the AI SDK (`openai/gpt-6.3-astra`), authenticating automatically with the Vercel deployment's OIDC token. `LOVABLE_API_KEY` is no longer needed; set `AI_GATEWAY_API_KEY` only for non-Vercel hosts.
 - **Assets are self-hosted:** the 28 referenced hosted assets are committed under `public/__l5e/assets-v1/`. Builds verify those local files instead of downloading from `lovable.app`; `bun scripts/prepare-hosted-assets.ts --download` is an explicit maintainer refresh for new Lovable-hosted assets.
@@ -15,12 +16,12 @@
 - Verification on this change: `tsc --noEmit` clean, `bun run test` 64 passed. Saving the Vercel variables and redeploying remain owner actions.
 
 ## Vercel database connection (29 Dec 2026)
-- Vercel is pinned to the shop's own Supabase project: `https://scswdqcpflflhqghrzjb.supabase.co` (project ID `scswdqcpflflhqghrzjb`). The Lovable preview keeps using Lovable Cloud.
+- Vercel is pinned to the shop's own Supabase project. **Superseded 1 Jan 2027:** the production project is now `https://cjttlniawtxftmloskhr.supabase.co` (project ID `cjttlniawtxftmloskhr`), not the earlier `scswdqcpflflhqghrzjb`. The Lovable preview keeps using Lovable Cloud.
 - `bun run build` now checks the database target before bundling. On Vercel, missing or mismatched settings stop the build instead of silently using the repository's Lovable Cloud defaults.
 - In **Vercel → Project → Settings → Environment Variables**, set these for **both Preview and Production**:
-  - `SUPABASE_URL` = `https://scswdqcpflflhqghrzjb.supabase.co`
+  - `SUPABASE_URL` = `https://cjttlniawtxftmloskhr.supabase.co`
   - `VITE_SUPABASE_URL` = the same project origin
-  - `VITE_SUPABASE_PROJECT_ID` = `scswdqcpflflhqghrzjb`
+  - `VITE_SUPABASE_PROJECT_ID` = `cjttlniawtxftmloskhr`
   - `SUPABASE_PUBLISHABLE_KEY` = the own project's publishable key
   - `VITE_SUPABASE_PUBLISHABLE_KEY` = the same publishable key
 - Use the project origin only, without `/rest/v1/`. Do not use a secret/service key for either publishable-key variable, and do not add a database password to Vercel.
