@@ -15,6 +15,14 @@
 - **Response headers:** `vercel.json` adds `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Frame-Options: SAMEORIGIN` and a `Permissions-Policy` that keeps geolocation for rider tracking.
 - Verification on this change: `tsc --noEmit` clean, `bun run test` 64 passed. Saving the Vercel variables and redeploying remain owner actions.
 
+## Auth QA on the production database (1 Jan 2027)
+- **Signup is blocked by Supabase's built-in email sender.** The project has the email provider enabled with confirmation required (`mailer_autoconfirm: false`) and no custom SMTP. After one signup confirmation email, both the signup form and `POST /auth/v1/signup` returned HTTP 429 (`over_email_send_rate_limit`: "email rate limit exceeded" / "Please wait a minute before requesting another email."). Fresh test addresses were rejected too, so real customer signups will fail until the quota resets. Before launch, configure custom SMTP in Supabase → Authentication → Emails → SMTP Settings (e.g. Resend) and keep email confirmation on; the built-in sender is not production-ready.
+- **Database signup wiring is correct.** A real signup request against the new project created an unconfirmed `auth.users` row with one email identity, and the `on_auth_user_created` trigger created the matching `profiles` row plus the default `customer` role. The old automatic admin grant only targets the legacy owner UUID and does not fire for new accounts.
+- **Confirmed customer path verified in a browser** (test account confirmed via SQL because email delivery was rate-limited): sign-in at `/auth` reached `/account` with the customer's name; visiting `/admin` while signed in showed "Access denied."
+- **Super-admin path verified in a browser:** after granting `admin` + `super_admin`, `/admin` opened `/admin/dashboard` ("Business dashboard"), the **Admins** tab appeared and listed the test account under Admin and Super admin, sign-out returned to the private sign-in page, and the private `/admin` form signed back in to the dashboard.
+- **Google sign-in is not configured on this project** (`external.google: false`); only email is enabled. Configure the Google OAuth provider in Supabase before relying on "Continue with Google."
+- All QA accounts, roles and profiles were deleted after the tests; `auth.users`, `profiles` and `user_roles` are back to 0 rows.
+
 ## Production database provisioned (1 Jan 2027)
 - Schema created in `cjttlniawtxftmloskhr` from the repo's Drizzle migrations (tables, triggers, RLS policies, admin functions, 37 policies, private `product-images` bucket) in one transaction; every public table has RLS.
 - Catalogue copied from the Lovable Cloud public API with exact row comparison: 22 products, 4 delivery zones, 1 store settings row. Products use bundled image keys; no uploaded-image rows exist.
