@@ -1,5 +1,17 @@
 # Mwanainchi 2.0 — Vercel deployment notes
 
+## Production restored (2 Jan 2027)
+- **Outage cause:** `main` was overwritten at 00:49 on 2 Jan by an unrelated root commit ("Resetted page routing") whose build guard still pinned the old Supabase project `scswdqcpflflhqghrzjb`. Every Git-triggered production build failed, so `mwanainchi-butchery-restaurant.vercel.app` returned 500. Because the histories were unrelated, PR #2 could not merge.
+- **Fix:** `origin/main` was merged into `v0/production-readiness` with `-s ours` (keeping the verified tree), PR #2 became mergeable, and it was merged to `main` as `49e8729`. Vercel then built production successfully. `/`, `/auth` and the sign-in flow were checked in a browser; an invalid login returns "Incorrect email or password." and "Continue with Google" reaches Google for `cjttlniawtxftmloskhr`.
+- **Database sign-in state:** the new production database has 0 accounts (accounts from Lovable Cloud were intentionally not copied). Sign-in and Google OAuth are wired correctly; there is simply no account to sign in with yet. The old owner UUID in `grant_owner_admin()` does not exist in this project, so admin access must be granted explicitly once.
+- **Creating the owner account without waiting on email (Supabase dashboard, owner action):**
+  1. Open <https://supabase.com/dashboard/project/cjttlniawtxftmloskhr/auth/users> → **Add user** → **Create new user**, enter the owner email and a strong password, and tick **Auto Confirm User**. Copy the new user's UUID from the list.
+  2. In **SQL Editor**, run: `insert into public.user_roles (user_id, role) values ('<auth-user-uuid>', 'super_admin') on conflict do nothing;`
+  3. Sign in at `https://mwanainchi-butchery-restaurant.vercel.app/auth` (or `/admin`). `super_admin` satisfies the admin checks and unlocks the **Admins** tab for future grants.
+  4. In **Authentication → URL Configuration**, set the Site URL and redirect allowlist to `https://mwanainchi-butchery-restaurant.vercel.app/**` so confirmation and password-reset links return to Vercel.
+  5. For customer self-signup, configure custom SMTP (Authentication → Emails → SMTP Settings) or temporarily turn off **Confirm email**; the built-in sender is rate-limited and not production-ready.
+- **Custom domain:** `mwanainchi.co.ke` is registered in the Vercel team but is not attached to this project; its DNS still points at Safaricom's host and returns an nginx 500. To use it, add the domain to the project in Vercel and create the DNS records Vercel shows at Safaricom DNS.
+
 ## Production readiness (1 Jan 2027)
 - **Source of truth is the production Supabase project** `cjttlniawtxftmloskhr` (`https://cjttlniawtxftmloskhr.supabase.co`), confirmed by the owner on 1 Jan 2027 and pinned in `scripts/verify-vercel-database.ts`. This supersedes the earlier `scswdqcpflflhqghrzjb` pin and the Lovable Cloud project `uqqnxcmzathracgkmskt`, which is only the Lovable preview backend. The project must contain the shop's schema and data (products, orders, profiles, storage buckets, RLS policies) before launch.
 - **`.env` is no longer tracked.** Local env files and `.env.example` document the five required values. On Vercel, set for **Preview and Production** then redeploy:
