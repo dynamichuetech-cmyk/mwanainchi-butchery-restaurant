@@ -6,7 +6,7 @@ import { useRouter } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { getAuthIdentity } from './auth.functions';
-import { adminRole, authError, type Role, type RiderStatus, validateRegistration } from './auth-rules';
+import { adminRole, authError, authRedirect, type Role, type RiderStatus, validateRegistration } from './auth-rules';
 
 type State = { user: User | null; session: Session | null; profile: Database['public']['Tables']['profiles']['Row'] | null; role: Role | null; riderStatus: RiderStatus | null; isLoading: boolean; error: string | null };
 const initial: State = { user: null, session: null, profile: null, role: null, riderStatus: null, isLoading: true, error: null };
@@ -52,7 +52,7 @@ async function login(email: string, password: string) {
 async function register(input: { name: string; email: string; phone: string; password: string; confirmation: string; kind?: "customer" | "rider" }) {
   const invalid = validateRegistration(input);
   if (invalid) throw new Error(invalid);
-  const { data, error } = await supabase.auth.signUp({ email: input.email.trim(), password: input.password, options: { emailRedirectTo: window.location.origin + '/auth?kind=' + (input.kind ?? 'customer'), data: { full_name: input.name.trim(), phone: input.phone.trim(), application_kind: input.kind === "rider" ? "rider" : "customer" } } });
+  const { data, error } = await supabase.auth.signUp({ email: input.email.trim(), password: input.password, options: { emailRedirectTo: authRedirect('/auth?kind=' + (input.kind ?? 'customer')), data: { full_name: input.name.trim(), phone: input.phone.trim(), application_kind: input.kind === "rider" ? "rider" : "customer" } } });
   if (error) throw error;
   if (data.user?.identities?.length === 0) throw new Error('Email already registered');
   if (data.session) return { pendingVerification: false, identity: await hydrate(data.session) };
@@ -77,6 +77,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let previousId: string | undefined;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       // Return immediately: auth methods must never be awaited inside the auth lock.
+      if (event === 'PASSWORD_RECOVERY') {
+        try { sessionStorage.setItem('mw-password-recovery', 'true'); } catch { /* storage blocked */ }
+      }
 
       if (!['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED', 'PASSWORD_RECOVERY', 'TOKEN_REFRESHED'].includes(event)) return;
       if (event === 'SIGNED_IN' && state.user?.id === session?.user.id && !state.isLoading) return;

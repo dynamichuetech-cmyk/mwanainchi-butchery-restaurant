@@ -3,6 +3,20 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
 
+// supabase-js strips the password-recovery hash while initialising, which can happen
+// before the reset page mounts; remember the landing before that happens.
+if (typeof window !== 'undefined' && window.location.pathname.startsWith('/reset-password')) {
+  try {
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    const query = new URLSearchParams(window.location.search);
+    if (hash.get('type') === 'recovery' || query.get('type') === 'recovery' || query.has('code')) {
+      sessionStorage.setItem('mw-password-recovery', 'true');
+    }
+  } catch {
+    // Storage may be blocked; the reset page still listens for auth recovery events.
+  }
+}
+
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
 }
