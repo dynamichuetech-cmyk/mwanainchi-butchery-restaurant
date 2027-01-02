@@ -1,5 +1,5 @@
 import type React from 'react';
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { getAuthIdentity } from './auth.functions';
 import { adminRole, authError, type Role, type RiderStatus, validateRegistration } from './auth-rules';
+import { RECOVERY_KEY, hasRecoveryMarker, isRecoveryHash, recoveryMarker } from './password-recovery';
 
 type State = { user: User | null; session: Session | null; profile: Database['public']['Tables']['profiles']['Row'] | null; role: Role | null; riderStatus: RiderStatus | null; isLoading: boolean; error: string | null };
 const initial: State = { user: null, session: null, profile: null, role: null, riderStatus: null, isLoading: true, error: null };
@@ -63,26 +64,52 @@ async function refreshSession() {
   if (error) { publish({ ...initial, isLoading: false, error: authError(error) }); throw error; }
   return hydrate(data.session);
 }
-type Auth = State & { isAuthenticated: boolean; isAdmin: boolean; isCustomer: boolean; isRider: boolean; login: typeof login; register: typeof register; logout: () => Promise<void>; refreshSession: typeof refreshSession; refreshProfile: typeof refreshProfile };
+type Auth = State & { isPasswordRecovery: boolean; finishPasswordRecovery: () => void; isAuthenticated: boolean; isAdmin: boolean; isCustomer: boolean; isRider: boolean; login: typeof login; register: typeof register; logout: () => Promise<void>; refreshSession: typeof refreshSession; refreshProfile: typeof refreshProfile };
 // Keep one context object across hot reloads; a re-created context would orphan
 // components from the provider that is already mounted ("provider missing").
 const g = globalThis as typeof globalThis & { __mwAuthContext?: React.Context<Auth | null> };
 const AuthContext = (g.__mwAuthContext ??= createContext<Auth | null>(null));
 export function AuthProvider({ children }: { children: ReactNode }) {
   const snapshot = useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn); }, () => state, () => initial);
+  const [isPasswordRecovery, setPasswordRecovery] = useState(false);
   const queryClient = useQueryClient();
   const router = useRouter();
+  const finishPasswordRecovery = () => {
+    try { sessionStorage.removeItem(RECOVERY_KEY); } catch { /* Storage can be disabled. */ }
+    setPasswordRecovery(false);
+  };
   useEffect(() => {
     let active = true;
     let previousId: string | undefined;
+    // Capture before the auth SDK consumes and removes the hash.
+    let recoveryRequested = isRecoveryHash(window.location.hash);
+    const openRecovery = async () => {
+      setPasswordRecovery(true);
+      if (window.location.pathname !== '/reset-password') {
+        await router.navigate({ to: '/reset-password', replace: true });
+      }
+    };
+    if (recoveryRequested) void openRecovery();
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       // Return immediately: auth methods must never be awaited inside the auth lock.
 
       if (!['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED', 'PASSWORD_RECOVERY', 'TOKEN_REFRESHED'].includes(event)) return;
       if (event === 'SIGNED_IN' && state.user?.id === session?.user.id && !state.isLoading) return;
+      if (event === 'PASSWORD_RECOVERY') recoveryRequested = true;
       setTimeout(() => {
         if (!active) return;
         void (async () => {
+          let remembered = false;
+          try { remembered = hasRecoveryMarker(sessionStorage.getItem(RECOVERY_KEY), session?.user.id); } catch { /* No storage. */ }
+          if (session && (recoveryRequested || remembered)) {
+            if (recoveryRequested) {
+              try { sessionStorage.setItem(RECOVERY_KEY, recoveryMarker(session.user.id)); } catch { /* No storage. */ }
+            }
+            recoveryRequested = false;
+            await openRecovery();
+          } else {
+            finishPasswordRecovery();
+          }
           if (previousId && previousId !== session?.user.id) { await queryClient.cancelQueries(); queryClient.clear(); }
           previousId = session?.user.id;
           await hydrate(session);
@@ -104,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     publish({ ...initial, isLoading: false });
     await router.navigate({ to: window.location.pathname.startsWith('/admin') ? '/admin' : '/auth', replace: true });
   };
-  return <AuthContext.Provider value={{ ...snapshot, isAuthenticated: !!snapshot.user && !snapshot.isLoading, isAdmin: adminRole(snapshot.role), isCustomer: snapshot.role === 'customer', isRider: snapshot.role === 'rider', login, register, logout, refreshProfile, refreshSession }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...snapshot, isPasswordRecovery, finishPasswordRecovery, isAuthenticated: !!snapshot.user && !snapshot.isLoading, isAdmin: adminRole(snapshot.role), isCustomer: snapshot.role === 'customer', isRider: snapshot.role === 'rider', login, register, logout, refreshProfile, refreshSession }}>{children}</AuthContext.Provider>;
 }
 export function useAuth() {
   const auth = useContext(AuthContext);

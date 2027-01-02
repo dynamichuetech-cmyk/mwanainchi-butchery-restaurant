@@ -1,5 +1,12 @@
 # Mwanainchi 2.0 — Vercel deployment notes
 
+## Password recovery on Vercel (1 Jan 2027)
+- Both private administrator and shared customer/rider sign-in request `${window.location.origin}/reset-password`. The shared recovery handler sends recovery events from any landing page to the public reset form, without transferring tokens to another origin. After a successful password update, verified roles determine the destination; unapproved riders go to their status page.
+- Current live browser assets were checked and still reference Lovable Cloud, not the intended external project. The Cloud authentication Site URL is the preview host and its allowed redirects omit Vercel. Code cannot override a rejected authentication redirect.
+- For the currently active Lovable Cloud accounts, open **More → Users → Settings → Advanced** and add `https://mwanainchi-butchery-restaurant.vercel.app/**` under Redirect URLs. Set the Site URL to `https://mwanainchi-butchery-restaurant.vercel.app`. These settings need a user action; no agent tool changes them.
+- When Vercel is switched to the external project, configure the same Site URL and allowed return URL in that project's authentication settings. Account data and settings are not changed by a GitHub push.
+- Request a fresh reset email from Vercel `/admin` or `/auth` after saving; old email links retain their old destination. The expected landing page is `https://mwanainchi-butchery-restaurant.vercel.app/reset-password`. Mailbox completion and live role-specific password updates remain user acceptance checks.
+
 ## Vercel database connection (29 Dec 2026)
 - Vercel is pinned to the shop's own Supabase project: `https://scswdqcpflflhqghrzjb.supabase.co` (project ID `scswdqcpflflhqghrzjb`). The Lovable preview keeps using Lovable Cloud.
 - `bun run build` now checks the database target before bundling. On Vercel, missing or mismatched settings stop the build instead of silently using the repository's Lovable Cloud defaults.

@@ -49,9 +49,10 @@ function AuthPage() {
     await navigate({ to: role === "rider" ? riderDestination(status) : loginDestination(role, intended), replace: true });
   };
   useEffect(() => {
+    if (auth.isPasswordRecovery) return;
     if (search.redirect?.startsWith('/admin')) { void navigate({to:'/admin',replace:true}); return; }
     if (auth.isAuthenticated && !busy && !feedback) void finish(auth.role, auth.riderStatus);
-  }, [auth.isAuthenticated, auth.role, savedTarget, kind, search.redirect, auth.riderStatus]);
+  }, [auth.isAuthenticated, auth.isPasswordRecovery, auth.role, savedTarget, kind, search.redirect, auth.riderStatus]);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setFeedback(""); setFailed(false);
     if (mode === "up") {
