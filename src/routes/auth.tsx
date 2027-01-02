@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff, ShoppingBag, Bike } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { safeDestination, loginDestination, riderDestination, authError, validateRegistration, type Role, type RiderStatus } from "@/lib/auth-rules";
+import { safeDestination, loginDestination, riderDestination, authError, authRedirect, adminRole, validateRegistration, type Role, type RiderStatus } from "@/lib/auth-rules";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,23 +38,24 @@ function AuthPage() {
   const [visible, setVisible] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [failed, setFailed] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [savedTarget, setSavedTarget] = useState<string | undefined>();
   useEffect(() => { setSavedTarget(safeDestination(sessionStorage.getItem("mw-after-auth") ?? undefined)); }, []);
   const kind = search.kind ?? "customer";
   const intended = safeDestination(search.redirect) ?? savedTarget;
   const finish = async (role: Role | null, status: RiderStatus | null = auth.riderStatus) => {
+    if (adminRole(role)) { sessionStorage.removeItem("mw-after-auth"); await navigate({ to: loginDestination(role, intended), replace: true }); return; }
     if (role !== 'customer' && role !== 'rider') { setFailed(true); setFeedback("This account cannot access the public account portal."); return; }
     if (kind === 'rider' && role !== 'rider') { setFailed(true); setFeedback("This is a customer account. Choose Customer, or submit a rider application."); return; }
     sessionStorage.removeItem("mw-after-auth");
     await navigate({ to: role === "rider" ? riderDestination(status) : loginDestination(role, intended), replace: true });
   };
   useEffect(() => {
-    if (auth.isPasswordRecovery) return;
     if (search.redirect?.startsWith('/admin')) { void navigate({to:'/admin',replace:true}); return; }
     if (auth.isAuthenticated && !busy && !feedback) void finish(auth.role, auth.riderStatus);
-  }, [auth.isAuthenticated, auth.isPasswordRecovery, auth.role, savedTarget, kind, search.redirect, auth.riderStatus]);
+  }, [auth.isAuthenticated, auth.role, savedTarget, kind, search.redirect, auth.riderStatus]);
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setFeedback(""); setFailed(false);
+    e.preventDefault(); setFeedback(""); setFailed(false); setNeedsVerification(false);
     if (mode === "up") {
       const invalid = validateRegistration(f);
       if (invalid) { setFailed(true); setFeedback(invalid); return; }
@@ -62,26 +63,38 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+        const { error } = await supabase.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: authRedirect("/reset-password") });
         if (error) throw error;
         setFeedback("Check your email for a password reset link.");
       } else if (mode === "up") {
         sessionStorage.setItem("mw-after-auth", intended ?? "/account");
         const result = await auth.register({ ...f, kind });
-        if (result.pendingVerification) setFeedback(kind === "rider" ? "Application submitted. Confirm your email, then sign in to check approval status. Deliveries remain unavailable until approval." : "Account created. Check your email and confirm your address before signing in.");
+        if (result.pendingVerification) { setNeedsVerification(true); setFeedback(kind === "rider" ? "Application submitted. Confirm your email, then sign in to check approval status. Deliveries remain unavailable until approval." : "Account created. Check your email and confirm your address before signing in."); }
         else if (result.identity) await finish(result.identity.role, result.identity.riderStatus);
       } else {
         const identity = await auth.login(f.email, f.password);
         await finish(identity.role, identity.riderStatus);
       }
-    } catch (error) { setFailed(true); setFeedback(authError(error)); }
+    } catch (error) {
+      const message = authError(error);
+      setFailed(true); setFeedback(message);
+      setNeedsVerification(message === "Verify your email before signing in.");
+    }
     finally { setBusy(false); }
+  };
+  const resend = async () => {
+    if (!f.email.trim()) { setFailed(true); setFeedback("Enter your email address first."); return; }
+    setBusy(true); setFailed(false); setFeedback("");
+    const { error } = await supabase.auth.resend({ type: "signup", email: f.email.trim(), options: { emailRedirectTo: authRedirect("/auth?kind=" + kind) } });
+    setBusy(false);
+    if (error) { setFailed(true); setFeedback(authError(error)); return; }
+    setFeedback("Confirmation email sent. Check your inbox and spam folder.");
   };
   const google = async () => {
     setBusy(true); setFeedback("");
     try {
       sessionStorage.setItem("mw-after-auth", kind === "rider" ? "/rider/status" : intended ?? "/account");
-      const redirect = window.location.origin + "/auth?kind=" + kind;
+      const redirect = authRedirect("/auth?kind=" + kind);
       // Lovable's sign-in relay only exists on Lovable hosting; elsewhere (e.g. Vercel) use the database's own Google provider.
       if (!/\.lovable(project)?\.(app|com)$/.test(window.location.hostname)) {
         const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirect } });
@@ -107,6 +120,7 @@ function AuthPage() {
         <label className="block text-sm">Email<Input required type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
         {mode !== "forgot" && <><label className="block text-sm">Password<div className="relative"><Input required type={visible ? "text" : "password"} minLength={mode === "up" ? 8 : undefined} autoComplete={mode === "up" ? "new-password" : "current-password"} className="pr-12" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /><Button type="button" variant="ghost" size="icon" aria-label={visible ? "Hide password" : "Show password"} title={visible ? "Hide password" : "Show password"} className="absolute right-0 top-0" onClick={() => setVisible(!visible)}>{visible ? <EyeOff /> : <Eye />}</Button></div></label>{mode === "up" && <label className="block text-sm">Confirm password<Input required type={visible ? "text" : "password"} autoComplete="new-password" value={f.confirmation} onChange={(e) => setF({ ...f, confirmation: e.target.value })} /></label>}</>}
         {feedback && <p role={failed ? "alert" : "status"} className={failed ? "text-sm text-destructive" : "text-sm font-medium text-foreground"}>{feedback}</p>}
+        {needsVerification && mode !== "forgot" && <Button type="button" variant="outline" disabled={busy || auth.isLoading} onClick={() => void resend()} className="w-full rounded-full">Resend confirmation email</Button>}
         {auth.error && <p role="alert" className="text-sm text-destructive">{auth.error}</p>}
         <Button disabled={busy || auth.isLoading} className="w-full rounded-full font-bold">{busy ? "Please wait…" : mode === "up" ? kind === "rider" ? "Submit application" : "Create account" : mode === "forgot" ? "Send reset link" : "Sign in"}</Button>
         {mode !== "forgot" && <Button type="button" variant="outline" disabled={busy || auth.isLoading} onClick={google} className="w-full rounded-full">Continue with Google</Button>}

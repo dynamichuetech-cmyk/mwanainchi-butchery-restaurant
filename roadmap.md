@@ -1,6 +1,4 @@
 # Mwanainchi 2.0 roadmap
-- [x] Password recovery routing and role-specific return pages — 82 tests and simulated browser checks for customer, admin/super admin and approved/pending riders passed; no real passwords changed
-- [ ] Vercel reset-email destination — user must add the Vercel return address to the active authentication settings and test a fresh email
 - [ ] Vercel own-database connection — target and build safeguard added; waiting for the five Vercel environment variables and a redeploy
 - [x] Remove the pause/play button from the homepage video
 - [x] Optimize homepage video and 13 photos, avoid background catalogue polling; desktop/320px/393px layout, data-saving playback and sticky buttons verified; 55 tests passed

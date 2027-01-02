@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { catalogQuery, useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { formatKES } from "@/lib/pricing";
-import { PAYMENT_LABEL, STATUS_LABEL } from "@/lib/orders";
+import { METHOD_LABEL, PAYMENT_LABEL, STATUS_LABEL } from "@/lib/orders";
 import { useAuth } from "@/lib/auth";
 import { getAuthIdentity } from "@/lib/auth.functions";
 
@@ -111,7 +111,7 @@ function Payments() {
     <ul className="mt-6 divide-y rounded-2xl bg-card shadow-warm">
       {data.map((p) => (
         <li key={p.id} className="flex justify-between gap-4 p-4 text-sm">
-          <span>{(p.orders as { order_number: string } | null)?.order_number} · {p.method === "mpesa" ? "M-Pesa" : p.method === "card" ? "Card" : "Cash"} · {new Date(p.created_at).toLocaleDateString("en-KE")}</span>
+          <span>{(p.orders as { order_number: string } | null)?.order_number} · {METHOD_LABEL[p.method] ?? p.method} · {new Date(p.created_at).toLocaleDateString("en-KE")}</span>
           <span className="font-semibold">{formatKES(Number(p.amount))} · {PAYMENT_LABEL[(p.orders as { payment_status: string } | null)?.payment_status ?? "pending"]}</span>
         </li>
       ))}

@@ -1,19 +1,47 @@
 # Mwanainchi 2.0 — Vercel deployment notes
 
-## Password recovery on Vercel (1 Jan 2027)
-- Both private administrator and shared customer/rider sign-in request `${window.location.origin}/reset-password`. The shared recovery handler sends recovery events from any landing page to the public reset form, without transferring tokens to another origin. After a successful password update, verified roles determine the destination; unapproved riders go to their status page.
-- Current live browser assets were checked and still reference Lovable Cloud, not the intended external project. The Cloud authentication Site URL is the preview host and its allowed redirects omit Vercel. Code cannot override a rejected authentication redirect.
-- For the currently active Lovable Cloud accounts, open **More → Users → Settings → Advanced** and add `https://mwanainchi-butchery-restaurant.vercel.app/**` under Redirect URLs. Set the Site URL to `https://mwanainchi-butchery-restaurant.vercel.app`. These settings need a user action; no agent tool changes them.
-- When Vercel is switched to the external project, configure the same Site URL and allowed return URL in that project's authentication settings. Account data and settings are not changed by a GitHub push.
-- Request a fresh reset email from Vercel `/admin` or `/auth` after saving; old email links retain their old destination. The expected landing page is `https://mwanainchi-butchery-restaurant.vercel.app/reset-password`. Mailbox completion and live role-specific password updates remain user acceptance checks.
+## Production readiness (1 Jan 2027)
+- **Source of truth is the production Supabase project** `cjttlniawtxftmloskhr` (`https://cjttlniawtxftmloskhr.supabase.co`), confirmed by the owner on 1 Jan 2027 and pinned in `scripts/verify-vercel-database.ts`. This supersedes the earlier `scswdqcpflflhqghrzjb` pin and the Lovable Cloud project `uqqnxcmzathracgkmskt`, which is only the Lovable preview backend. The project must contain the shop's schema and data (products, orders, profiles, storage buckets, RLS policies) before launch.
+- **`.env` is no longer tracked.** Local env files and `.env.example` document the five required values. On Vercel, set for **Preview and Production** then redeploy:
+  - `SUPABASE_URL` = `https://cjttlniawtxftmloskhr.supabase.co`
+  - `VITE_SUPABASE_URL` = `https://cjttlniawtxftmloskhr.supabase.co`
+  - `VITE_SUPABASE_PROJECT_ID` = `cjttlniawtxftmloskhr`
+  - `SUPABASE_PUBLISHABLE_KEY` = the project's publishable key (`sb_publishable_…`, Supabase → Project Settings → API Keys)
+  - `VITE_SUPABASE_PUBLISHABLE_KEY` = the same publishable key
+- **Never use a Postgres connection string (`postgresql://postgres:…@db.<ref>.supabase.co:5432/postgres`) in this app.** The browser and server clients use `@supabase/supabase-js` against the HTTPS project origin with the publishable key, so RLS and user sessions apply. A direct Postgres URI would embed a database password in the client if given a `VITE_` prefix, bypasses RLS, and is rejected by the build guard. There is no runtime need for it; if a future migration tool needs one, store it only as a server-only Vercel secret. The password shared in chat on 1 Jan 2027 must be rotated in Supabase → Project Settings → Database.
+- **Payments:** checkout now offers only M-Pesa Paybill (confirmed by an admin after the customer submits the code) and cash. Card and automatic M-Pesa prompt options were removed from `checkout.tsx`, the order page promises, marketing copy and the `submitOrder` validation; legacy card/STK orders in `awaiting_payment` show a contact-us note instead of a false promise.
+- **AI meal advisor** now uses Vercel AI Gateway through the AI SDK (`openai/gpt-6.3-astra`), authenticating automatically with the Vercel deployment's OIDC token. `LOVABLE_API_KEY` is no longer needed; set `AI_GATEWAY_API_KEY` only for non-Vercel hosts.
+- **Assets are self-hosted:** the 28 referenced hosted assets are committed under `public/__l5e/assets-v1/`. Builds verify those local files instead of downloading from `lovable.app`; `bun scripts/prepare-hosted-assets.ts --download` is an explicit maintainer refresh for new Lovable-hosted assets.
+- **Response headers:** `vercel.json` adds `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, `X-Frame-Options: SAMEORIGIN` and a `Permissions-Policy` that keeps geolocation for rider tracking.
+- Verification on this change: `tsc --noEmit` clean, `bun run test` 64 passed. Saving the Vercel variables and redeploying remain owner actions.
+
+## Auth QA on the production database (1 Jan 2027)
+- **Signup is blocked by Supabase's built-in email sender.** The project has the email provider enabled with confirmation required (`mailer_autoconfirm: false`) and no custom SMTP. After one signup confirmation email, both the signup form and `POST /auth/v1/signup` returned HTTP 429 (`over_email_send_rate_limit`: "email rate limit exceeded" / "Please wait a minute before requesting another email."). Fresh test addresses were rejected too, so real customer signups will fail until the quota resets. Before launch, configure custom SMTP in Supabase → Authentication → Emails → SMTP Settings (e.g. Resend) and keep email confirmation on; the built-in sender is not production-ready.
+- **Database signup wiring is correct.** A real signup request against the new project created an unconfirmed `auth.users` row with one email identity, and the `on_auth_user_created` trigger created the matching `profiles` row plus the default `customer` role. The old automatic admin grant only targets the legacy owner UUID and does not fire for new accounts.
+- **Confirmed customer path verified in a browser** (test account confirmed via SQL because email delivery was rate-limited): sign-in at `/auth` reached `/account` with the customer's name; visiting `/admin` while signed in showed "Access denied."
+- **Super-admin path verified in a browser:** after granting `admin` + `super_admin`, `/admin` opened `/admin/dashboard` ("Business dashboard"), the **Admins** tab appeared and listed the test account under Admin and Super admin, sign-out returned to the private sign-in page, and the private `/admin` form signed back in to the dashboard.
+- **Google sign-in is not configured on this project** (`external.google: false`); only email is enabled. Configure the Google OAuth provider in Supabase before relying on "Continue with Google."
+- All QA accounts, roles and profiles were deleted after the tests; `auth.users`, `profiles` and `user_roles` are back to 0 rows.
+
+## Production database provisioned (1 Jan 2027)
+- Schema created in `cjttlniawtxftmloskhr` from the repo's Drizzle migrations (tables, triggers, RLS policies, admin functions, 37 policies, private `product-images` bucket) in one transaction; every public table has RLS.
+- Catalogue copied from the Lovable Cloud public API with exact row comparison: 22 products, 4 delivery zones, 1 store settings row. Products use bundled image keys; no uploaded-image rows exist.
+- Deliberately not copied: Auth accounts (the old 8 users), profiles, roles, rider records, addresses, orders, payments, contact messages and discount codes. The new project starts with 0 users and 0 orders.
+- Owner actions still needed:
+  1. Rotate the database password shared in chat on 1 Jan 2027 (Supabase → Project Settings → Database).
+  2. Create the first account through site sign-up, then grant it a role in Supabase SQL Editor: `insert into public.user_roles (user_id, role) values ('<auth user uuid>', 'super_admin') on conflict do nothing;` The migration's automatic admin grant for a personal email is intentionally stripped for external provisioning.
+  3. Supabase → Authentication → URL Configuration: set the Site URL and redirect allowlist to the Vercel production domain (plus any controlled preview domains), e.g. `https://mwanainchi-butchery-restaurant.vercel.app/**`. Configure Google OAuth and email templates if used; none were copied.
+  4. Save the five Supabase variables in Vercel for Preview and Production, then redeploy.
+- The direct database host `db.cjttlniawtxftmloskhr.supabase.co` is IPv6-only; from this workspace the session pooler `aws-1-eu-west-1.pooler.supabase.com:5432` (user `postgres.cjttlniawtxftmloskhr`) worked. Keep any connection string server-side only, never `VITE_*`.
+- Verification after provisioning: the Data API with the project's publishable key returns 22 products, 4 zones, 1 settings row, 0 orders/profiles and denies anonymous `user_roles`; dev preview `/`, `/shop`, `/butchery` and `/auth` render from the new project with no browser errors; `bun run test` 65 passed; `scripts/verify-vercel-database.ts` passes with the new env values.
 
 ## Vercel database connection (29 Dec 2026)
-- Vercel is pinned to the shop's own Supabase project: `https://scswdqcpflflhqghrzjb.supabase.co` (project ID `scswdqcpflflhqghrzjb`). The Lovable preview keeps using Lovable Cloud.
+- Vercel is pinned to the shop's own Supabase project. **Superseded 1 Jan 2027:** the production project is now `https://cjttlniawtxftmloskhr.supabase.co` (project ID `cjttlniawtxftmloskhr`), not the earlier `scswdqcpflflhqghrzjb`. The Lovable preview keeps using Lovable Cloud.
 - `bun run build` now checks the database target before bundling. On Vercel, missing or mismatched settings stop the build instead of silently using the repository's Lovable Cloud defaults.
 - In **Vercel → Project → Settings → Environment Variables**, set these for **both Preview and Production**:
-  - `SUPABASE_URL` = `https://scswdqcpflflhqghrzjb.supabase.co`
+  - `SUPABASE_URL` = `https://cjttlniawtxftmloskhr.supabase.co`
   - `VITE_SUPABASE_URL` = the same project origin
-  - `VITE_SUPABASE_PROJECT_ID` = `scswdqcpflflhqghrzjb`
+  - `VITE_SUPABASE_PROJECT_ID` = `cjttlniawtxftmloskhr`
   - `SUPABASE_PUBLISHABLE_KEY` = the own project's publishable key
   - `VITE_SUPABASE_PUBLISHABLE_KEY` = the same publishable key
 - Use the project origin only, without `/rest/v1/`. Do not use a secret/service key for either publishable-key variable, and do not add a database password to Vercel.

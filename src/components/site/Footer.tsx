@@ -43,7 +43,7 @@ export function Footer() {
               <WhatsAppIcon className="h-4 w-4 text-whatsapp" /> WhatsApp {WHATSAPP_LOCAL}
             </a>
           </p>
-          <p className="mt-2 text-sm text-charcoal-foreground/70">Pay with M-Pesa, card or cash on delivery.</p>
+          <p className="mt-2 text-sm text-charcoal-foreground/70">Pay by M-Pesa Paybill or cash on delivery or collection.</p>
         </div>
       </div>
       <div className="border-t border-charcoal-foreground/10 py-6 pb-24 lg:pb-6 text-center text-xs text-charcoal-foreground/50">© {new Date().getFullYear()} Mwanainchi. All rights reserved.</div>

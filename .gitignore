@@ -16,6 +16,11 @@ dist-ssr
 .nitro
 *.local
 
+# Local environment files (configuration comes from the host's environment settings)
+.env
+.env.*
+!.env.example
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adminRole, authError, loginDestination, resolveRole, safeDestination, validateRegistration, canDeliver, riderDestination } from './auth-rules';
+import { adminRole, authError, authOrigin, authRedirect, loginDestination, resolveRole, safeDestination, validateRegistration, canDeliver, riderDestination } from './auth-rules';
 describe('Authentication rules', () => {
   it('gives admin precedence over customer', () => expect(resolveRole(['customer','admin'])).toBe('admin'));
   it('does not assume a missing role is customer', () => expect(resolveRole([])).toBeNull());
@@ -22,4 +22,13 @@ describe('Authentication rules', () => {
   it('requires valid email', () => expect(validateRegistration({...valid,email:'invalid'})).toBe('Enter a valid email address.'));
   it('requires valid phone', () => expect(validateRegistration({...valid,phone:''})).toBe('Enter a valid Kenyan phone number.'));
   it('explains verification', () => expect(authError(new Error('Email not confirmed'))).toBe('Verify your email before signing in.'));
+  it('keeps already-friendly verification errors', () => expect(authError(new Error('Verify your email before signing in.'))).toBe('Verify your email before signing in.'));
+  it('explains disabled access', () => expect(authError(new Error('Access denied'))).toBe('This account is not enabled for access. Contact support.'));
+  it('sends production links to the deployed site', () => expect(authOrigin('https://abc123.v0.build')).toBe('https://mwanainchi-butchery-restaurant.vercel.app'));
+  it('keeps production and localhost origins', () => {
+    expect(authOrigin('https://mwanainchi-butchery-restaurant.vercel.app')).toBe('https://mwanainchi-butchery-restaurant.vercel.app');
+    expect(authOrigin('http://localhost:8080')).toBe('http://localhost:8080');
+  });
+  it('builds auth redirects on the production site from a preview origin', () => expect(authRedirect('/reset-password', 'https://abc123.v0.build')).toBe('https://mwanainchi-butchery-restaurant.vercel.app/reset-password'));
+  it('keeps local redirects on localhost', () => expect(authRedirect('/reset-password', 'http://localhost:3000')).toBe('http://localhost:3000/reset-password'));
 });

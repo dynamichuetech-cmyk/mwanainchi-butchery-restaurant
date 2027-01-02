@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
       { title: "Mwanainchi — Fresh Cuts. Bold Flavours. Delivered." },
       { name: "description", content: "Fresh meat, quality groceries and delicious prepared meals from Mwanainchi, delivered across Nairobi." },
       { property: "og:title", content: "Mwanainchi — Fresh Cuts. Bold Flavours. Delivered." },
-      { property: "og:description", content: "Butchery, Our Kitchen and groceries in one place. Pay with M-Pesa, card or cash." },
+      { property: "og:description", content: "Butchery, Our Kitchen and groceries in one place. Pay with M-Pesa Paybill or cash." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -122,7 +122,7 @@ function Home() {
         <div className={WRAP}>
           <SectionHead eyebrow="Simple as that" title="How ordering works" dark />
           <div className="grid grid-cols-2 gap-6 sm:gap-8 md:grid-cols-4">
-            {["Choose your cuts or meals", "Pick weight, prep & extras", "Pay with M-Pesa, card or cash", "Track your rider to your door"].map((s, i) => (
+            {["Choose your cuts or meals", "Pick weight, prep & extras", "Pay with M-Pesa Paybill or cash", "Track your rider to your door"].map((s, i) => (
               <div key={s} className="border-t border-charcoal-foreground/20 pt-4">
                 <span className="font-display text-4xl font-extrabold text-charcoal-foreground/35 sm:text-6xl">0{i + 1}</span>
                 <p className="mt-2 text-lg font-semibold">{s}</p>
@@ -140,7 +140,7 @@ function Home() {
               { i: Beef, t: "Cut fresh daily", d: "Every order is cut and weighed by our butchers on the day." },
               { i: Leaf, t: "Locally sourced", d: "Grass-fed beef, local goat and true kienyeji chicken." },
               { i: Truck, t: "Our own riders", d: "Delivered by the Mwanainchi team, tracked live." },
-              { i: ShieldCheck, t: "Pay your way", d: "M-Pesa, card or cash on delivery." },
+              { i: ShieldCheck, t: "Pay your way", d: "M-Pesa Paybill or cash on delivery." },
             ].map(({ i: I, t, d }) => (
               <div key={t} className="rounded-2xl border bg-card p-4 sm:p-6">
                 <I className="mb-4 h-8 w-8 text-primary" />
@@ -159,7 +159,7 @@ function Home() {
             {[
               { q: "The goat choma is the best in Utawala. Delivered hot and on time.", n: "Wanjiru K.", a: "Utawala" },
               { q: "I order my weekly beef here — always fresh, always exactly the weight I asked for.", n: "Brian O.", a: "Embakasi East" },
-              { q: "The family platter fed all of us with leftovers. M-Pesa payment was instant.", n: "Faith M.", a: "Kasarani" },
+              { q: "The family platter fed all of us with leftovers. Paying by M-Pesa was easy.", n: "Faith M.", a: "Kasarani" },
             ].map((t) => (
               <figure key={t.n} className="rounded-2xl bg-card p-6 text-card-foreground sm:p-8">
                 <div className="mb-4 flex gap-1 text-primary">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}</div>
