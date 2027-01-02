@@ -18,4 +18,10 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      // Allow the sandbox and preview proxy hosts (e.g. sb-*.vercel.run) to reach the dev server.
+      allowedHosts: [".vercel.run", ".v0.build"],
+    },
+  },
 });
